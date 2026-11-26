@@ -87,6 +87,8 @@ export default function StudioRelationshipHomePage() {
         selectedExId,
         app.artworks,
         customers,
+        4,
+        cutoff,
       ),
       recommended: buildTopRecommended(source, app.artworks, app.artists),
       interests: buildTopInterests(source, app.artworks, app.artists),

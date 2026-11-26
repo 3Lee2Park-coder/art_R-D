@@ -4,6 +4,7 @@
  */
 
 import { buildInterestsAnalytics } from "@/lib/leaflet/analytics/interests";
+import { isOnOrBeforeContractEnd } from "@/lib/leaflet/contractCutoff";
 import { buildExhibitionReport } from "@/lib/leaflet/exhibitionReport";
 import type { ExhibitionReportSource } from "@/lib/leaflet/exhibitionReport";
 import { listStudioInquiries, type Inquiry } from "@/lib/leaflet/inquiry";
@@ -78,8 +79,21 @@ function artMeta(
   };
 }
 
-export function inquiriesForExhibition(exhibitionId: string): Inquiry[] {
-  return listStudioInquiries().filter((q) => q.exhibitionId === exhibitionId);
+/** 선택 전시 문의. contractEndAt이 있으면 createdAt 컷오프 적용 [5m]. */
+export function inquiriesForExhibition(
+  exhibitionId: string,
+  contractEndAt?: string | null,
+): Inquiry[] {
+  return listStudioInquiries().filter((q) => {
+    if (q.exhibitionId !== exhibitionId) return false;
+    if (
+      contractEndAt &&
+      !isOnOrBeforeContractEnd(q.createdAt, contractEndAt)
+    ) {
+      return false;
+    }
+    return true;
+  });
 }
 
 export function buildHomeKpis(
@@ -91,7 +105,7 @@ export function buildHomeKpis(
 ): HomeKpis {
   const report = buildExhibitionReport(source);
   const interests = buildInterestsAnalytics(source);
-  const qs = inquiriesForExhibition(exhibitionId);
+  const qs = inquiriesForExhibition(exhibitionId, contractEndAt);
   const customers = listStudioExhibitionCustomers({
     galleryId,
     exhibitionIds,
@@ -190,8 +204,9 @@ export function buildPriorityInquiries(
   artworks: Artwork[],
   customers: StudioCustomerListItem[],
   limit = 4,
+  contractEndAt?: string | null,
 ): HomePriorityInquiry[] {
-  const qs = inquiriesForExhibition(exhibitionId);
+  const qs = inquiriesForExhibition(exhibitionId, contractEndAt);
   const newQs = qs.filter((q) => q.status === "신규");
   const dueQs = qs.filter((q) => {
     if (q.status === "종료") return false;

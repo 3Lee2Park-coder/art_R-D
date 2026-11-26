@@ -181,7 +181,7 @@ export default function InterestsPage() {
                           <td>
                             <div className="rank-row" style={{ border: 0, padding: 0 }}>
                               {art?.imageUrl ? (
-                                // eslint-disable-next-line @next/next/no-img-element
+                                 
                                 <img className="work-thumb" src={art.imageUrl} alt="" />
                               ) : (
                                 <div className="work-thumb" />
@@ -269,7 +269,7 @@ export default function InterestsPage() {
                           <td>
                             <div className="rank-row" style={{ border: 0, padding: 0 }}>
                               {art?.imageUrl ? (
-                                // eslint-disable-next-line @next/next/no-img-element
+                                 
                                 <img className="work-thumb" src={art.imageUrl} alt="" />
                               ) : (
                                 <div className="work-thumb" />

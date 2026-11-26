@@ -124,7 +124,7 @@ export default function StudioPage() {
                     <td>
                       <div className="rank-row" style={{ border: 0, padding: 0, gap: 8 }}>
                         {e.posterUrl ? (
-                          // eslint-disable-next-line @next/next/no-img-element
+                           
                           <img
                             className="ex-poster-thumb"
                             src={e.posterUrl}
