@@ -4,10 +4,7 @@
  */
 
 import { isOnOrBeforeContractEnd } from "@/lib/leaflet/contractCutoff";
-import {
-  listExhibitionCustomerDetails,
-  listGalleryCustomerDetails,
-} from "@/lib/leaflet/galleryCustomers";
+import { listExhibitionCustomerDetails } from "@/lib/leaflet/galleryCustomers";
 import type { ReportStorage } from "@/lib/leaflet/exhibitionReportSource";
 import { listStudioInquiries } from "@/lib/leaflet/inquiry";
 import { canViewGalleryCustomers } from "@/lib/leaflet/reportAccess";
@@ -17,6 +14,7 @@ import {
   exhibitionCustomersCsvRows,
   inquiriesCsvRows,
 } from "@/lib/studio/exportCsv";
+import { listStudioGalleryCustomerDetails } from "@/lib/studio/studioCustomers";
 import type { Exhibition, Gallery, Role } from "@/lib/types";
 
 export type StudioCsvContext = {
@@ -50,7 +48,7 @@ export function buildAllCustomersCsvRows(ctx: StudioCsvContext): Cell[][] | null
   const s = scope(ctx);
   if (!s) return null;
   return allCustomersCsvRows(
-    listGalleryCustomerDetails({ ...s, storage: ctx.storage }),
+    listStudioGalleryCustomerDetails({ ...s, storage: ctx.storage }),
   );
 }
 
@@ -75,7 +73,7 @@ export function buildInquiriesCsvRows(
   const s = scope(ctx);
   if (!s || !s.exhibitionIds.includes(exhibitionId)) return null;
   const customerIds = customerIdByInquiryId(
-    listGalleryCustomerDetails({ ...s, storage: ctx.storage }),
+    listStudioGalleryCustomerDetails({ ...s, storage: ctx.storage }),
   );
   const exhibition = ctx.exhibitions.find((e) => e.id === exhibitionId);
   const mine = listStudioInquiries().filter((q) => {

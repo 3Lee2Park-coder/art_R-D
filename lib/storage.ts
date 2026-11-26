@@ -43,6 +43,12 @@ export const KEYS = {
   studioArtworks: "restart.studioArtworks",
   studioArtists: "restart.studioArtists",
   galleryProfiles: "restart.galleryProfiles",
+  /** 갤러리 내부 고객 메모 (customerId → text). 고객 화면 비노출 [5k] */
+  studioCustomerMemos: "restart.studioCustomerMemos",
+  /** 수동 등록 고객 [5k] */
+  studioManualCustomers: "restart.studioManualCustomers",
+  /** 문의 후속 일정·처리 메모 (inquiryId → { due, note }) [5k] */
+  studioInquiryFollowUps: "restart.studioInquiryFollowUps",
 } as const;
 
 export const SESSION = {

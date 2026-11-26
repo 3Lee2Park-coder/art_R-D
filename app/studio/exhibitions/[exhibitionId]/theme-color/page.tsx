@@ -110,7 +110,7 @@ export default function ExhibitionThemeColorPage() {
       </div>
 
       <p className="mt-8">
-        <Link href="/studio" className="link">
+        <Link href="/studio/exhibitions" className="link">
           내 전시
         </Link>
       </p>

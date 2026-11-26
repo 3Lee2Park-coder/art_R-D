@@ -46,3 +46,15 @@
 ## 고유 체크인
 
 수집 파이프라인이 없으면 UI에 「데이터 부족」. 가짜 숫자를 만들지 않는다.
+
+## 스튜디오 로컬 필드 (5k)
+
+고객 화면에는 노출하지 않는 갤러리 로컬 값.
+
+| 키 | 값 |
+| --- | --- |
+| `restart.studioCustomerMemos` | `{ [customerId]: string }` 내부 메모 |
+| `restart.studioManualCustomers` | 수동 등록 고객 배열 (`source: "manual"`, 해시 `customerId`) |
+| `restart.studioInquiryFollowUps` | `{ [inquiryId]: { due, note } }` 다음 연락일·처리 메모 |
+
+수동 등록 병합: 동일 연락처 키(이메일 lower·trim / 전화 숫자)면 새 사람을 만들지 않는다.

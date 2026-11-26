@@ -60,14 +60,14 @@ export function accessDecision(
     }
 
     if (role === "gallery-uncontracted" && isUncontractedBlockedOpsPath(path)) {
-      return { ok: false, to: "/studio", notice: blocked };
+      return { ok: false, to: "/studio/exhibitions", notice: blocked };
     }
 
     if (
       isEndedGallery(role, options?.contractState) &&
       isEndedBlockedOpsPath(path)
     ) {
-      return { ok: false, to: "/studio", notice: blocked };
+      return { ok: false, to: "/studio/exhibitions", notice: blocked };
     }
 
     return { ok: true };

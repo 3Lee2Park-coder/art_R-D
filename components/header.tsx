@@ -31,7 +31,7 @@ function itemsFor(role: Role): Item[] {
   }
   if (role === "gallery-contracted") {
     return [
-      { href: "/studio", label: "내 전시" },
+      { href: "/studio/exhibitions", label: "내 전시" },
       { href: "/studio/exhibitions/new", label: "전시 등록" },
       { href: "/studio/customers", label: "고객" },
       { href: "/", label: "로그아웃", logout: true },
@@ -39,14 +39,14 @@ function itemsFor(role: Role): Item[] {
   }
   if (role === "gallery-uncontracted") {
     return [
-      { href: "/studio", label: "내 전시" },
+      { href: "/studio/exhibitions", label: "내 전시" },
       { href: "/studio/exhibitions/new", label: "전시 등록" },
       { href: "/", label: "로그아웃", logout: true },
     ];
   }
   if (role === "gallery-ended") {
     return [
-      { href: "/studio", label: "내 전시" },
+      { href: "/studio/exhibitions", label: "내 전시" },
       { href: "/studio/customers", label: "고객" },
       { href: "/", label: "로그아웃", logout: true },
     ];
@@ -66,7 +66,14 @@ function isActive(pathname: string, href: string) {
   if (href === "/exhibitions") return pathname === "/exhibitions" || pathname.startsWith("/exhibitions/") || pathname.startsWith("/record");
   if (href === "/my-room" || href === "/my-room/intro") return pathname.startsWith("/my-room");
   if (href === "/login") return pathname === "/login" || pathname === "/signup";
-  if (href === "/studio") return pathname === "/studio";
+  if (href === "/studio/exhibitions") {
+    return (
+      pathname === "/studio/exhibitions" ||
+      (pathname.startsWith("/studio/exhibitions/") &&
+        !pathname.startsWith("/studio/exhibitions/new") &&
+        !/\/customers$/.test(pathname))
+    );
+  }
   if (href === "/operator/exhibitions") return pathname === "/operator/exhibitions" || pathname.startsWith("/operator/exhibitions/");
   return pathname === href || pathname.startsWith(`${href}/`);
 }

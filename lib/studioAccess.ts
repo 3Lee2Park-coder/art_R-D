@@ -16,6 +16,8 @@ export function isLoggedOut(role: Role): boolean {
 }
 
 export function pathNeedsContractLanding(path: string): boolean {
+  /** 고객 인텔리전스 홈 [5k] */
+  if (path === "/studio") return true;
   if (path.startsWith("/studio/reports")) return true;
   if (path.startsWith("/studio/inquiries")) return true;
   if (path.startsWith("/studio/customers")) return true;

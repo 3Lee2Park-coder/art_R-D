@@ -25,6 +25,7 @@ export function screenIdFor(path: string) {
   if (path === "/my-room/decorate") return "R-06";
   if (path === "/my-room/intro") return "R-07";
   if (path === "/studio") return "G-01";
+  if (path === "/studio/exhibitions") return "G-01";
   if (path === "/studio/exhibitions/new") return "G-02";
   if (/^\/studio\/exhibitions\/[^/]+\/theme-color$/.test(path)) return "G-06";
   if (/^\/studio\/exhibitions\/[^/]+\/review$/.test(path)) return "G-03";
@@ -206,7 +207,7 @@ export const SCREEN_INDEX: { group: string; items: ScreenLink[] }[] = [
   {
     group: "갤러리",
     items: [
-      { id: "G-01", name: "내 전시", path: "/studio", role: "gallery-contracted" },
+      { id: "G-01", name: "내 전시", path: "/studio/exhibitions", role: "gallery-contracted" },
       { id: "G-02", name: "전시 등록", path: "/studio/exhibitions/new", role: "gallery-contracted" },
       { id: "G-06", name: "리플릿 테마 색", path: "/studio/exhibitions/ex-edge/theme-color", role: "gallery-contracted" },
       { id: "G-03", name: "배치 검토", path: "/studio/exhibitions/ex-pending/review", role: "gallery-contracted" },

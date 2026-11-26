@@ -47,9 +47,10 @@ describe("studio nav helpers", () => {
     ).toBe("ex-edge");
   });
 
-  it("네비에 미구현 화면 id가 없다", () => {
+  it("네비에 고객 인텔리전스 홈이 있고 미구현 화면은 없다", () => {
     const ids = STUDIO_NAV_GROUPS.flatMap((g) => g.items.map((i) => i.id));
-    expect(ids).not.toContain("home");
+    expect(ids).toContain("home");
+    expect(STUDIO_NAV_GROUPS[0]?.label).toBe("WORKSPACE");
     expect(ids).not.toContain("wizard");
     expect(ids).not.toContain("visitors");
     expect(ids).toContain("allCustomers");
@@ -59,10 +60,18 @@ describe("studio nav helpers", () => {
     expect(ids).toContain("insights");
     expect(ids).toContain("connections");
     expect(ids).toContain("settings");
+    const home = STUDIO_NAV_GROUPS.flatMap((g) => g.items).find((i) => i.id === "home")!;
+    expect(home.href(null)).toBe("/studio");
+    expect(home.label).toBe("고객 인텔리전스");
+    const exhibitions = STUDIO_NAV_GROUPS.flatMap((g) => g.items).find(
+      (i) => i.id === "exhibitions",
+    )!;
+    expect(exhibitions.href(null)).toBe("/studio/exhibitions");
   });
 
   it("crumb 라벨", () => {
-    expect(crumbLabel("/studio")).toBe("전시 관리");
+    expect(crumbLabel("/studio")).toBe("고객 인텔리전스");
+    expect(crumbLabel("/studio/exhibitions")).toBe("전시 관리");
     expect(crumbLabel("/studio/customers")).toBe("전체 고객");
     expect(crumbLabel("/studio/reports/ex-edge")).toBe("전시 리포트");
     expect(crumbLabel("/studio/interests/ex-edge")).toBe("작품 관심 분석");

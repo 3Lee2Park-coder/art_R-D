@@ -1,8 +1,8 @@
 /**
- * 갤러리 스튜디오 네비 (5g/5h/5i).
+ * 갤러리 스튜디오 네비 (5g/5h/5i/5k).
  * HTML RestArt_Gallery_Management_v2.2 라벨을 따른다.
  *
- * 네비에 넣지 않음: 고객 인텔리전스 홈, 관람객 행동, 익명 관람, 감성 및 관람 유형.
+ * 네비에 넣지 않음: 관람객 행동, 익명 관람, 감성 및 관람 유형.
  */
 
 import type { Exhibition } from "@/lib/types";
@@ -32,8 +32,33 @@ const REGISTER_NAV_ITEM: StudioNavItem = {
   hideWhenEnded: true,
 };
 
+const EXHIBITIONS_NAV_ITEM: StudioNavItem = {
+  id: "exhibitions",
+  label: "전시 관리",
+  ico: "▧",
+  href: () => "/studio/exhibitions",
+  match: (p) =>
+    p === "/studio/exhibitions" ||
+    (p.startsWith("/studio/exhibitions/") &&
+      !p.startsWith("/studio/exhibitions/new") &&
+      !/\/customers$/.test(p) &&
+      !/\/theme-color$/.test(p)),
+};
+
 /** 계약·종료 갤러리 제품 네비 */
 export const STUDIO_NAV_GROUPS: StudioNavGroup[] = [
+  {
+    label: "WORKSPACE",
+    items: [
+      {
+        id: "home",
+        label: "고객 인텔리전스",
+        ico: "⌂",
+        href: () => "/studio",
+        match: (p) => p === "/studio",
+      },
+    ],
+  },
   {
     label: "RELATIONSHIPS",
     items: [
@@ -49,7 +74,7 @@ export const STUDIO_NAV_GROUPS: StudioNavGroup[] = [
         label: "전시별 고객",
         ico: "♧",
         href: (exId) =>
-          exId ? `/studio/exhibitions/${exId}/customers` : "/studio",
+          exId ? `/studio/exhibitions/${exId}/customers` : "/studio/exhibitions",
         match: (p) => /\/studio\/exhibitions\/[^/]+\/customers/.test(p),
       },
       {
@@ -63,7 +88,7 @@ export const STUDIO_NAV_GROUPS: StudioNavGroup[] = [
         id: "interests",
         label: "작품 관심 분석",
         ico: "♡",
-        href: (exId) => (exId ? `/studio/interests/${exId}` : "/studio"),
+        href: (exId) => (exId ? `/studio/interests/${exId}` : "/studio/exhibitions"),
         match: (p) => p.startsWith("/studio/interests"),
       },
     ],
@@ -71,38 +96,27 @@ export const STUDIO_NAV_GROUPS: StudioNavGroup[] = [
   {
     label: "EXHIBITION DATA",
     items: [
-      {
-        id: "exhibitions",
-        label: "전시 관리",
-        ico: "▧",
-        href: () => "/studio",
-        match: (p) =>
-          p === "/studio" ||
-          (p.startsWith("/studio/exhibitions/") &&
-            !p.startsWith("/studio/exhibitions/new") &&
-            !/\/customers$/.test(p) &&
-            !/\/theme-color$/.test(p)),
-      },
+      EXHIBITIONS_NAV_ITEM,
       REGISTER_NAV_ITEM,
       {
         id: "reports",
         label: "전시 리포트",
         ico: "◫",
-        href: (exId) => (exId ? `/studio/reports/${exId}` : "/studio"),
+        href: (exId) => (exId ? `/studio/reports/${exId}` : "/studio/exhibitions"),
         match: (p) => p.startsWith("/studio/reports/"),
       },
       {
         id: "spaces",
         label: "구역별 반응",
         ico: "▦",
-        href: (exId) => (exId ? `/studio/spaces/${exId}` : "/studio"),
+        href: (exId) => (exId ? `/studio/spaces/${exId}` : "/studio/exhibitions"),
         match: (p) => p.startsWith("/studio/spaces"),
       },
       {
         id: "insights",
         label: "전시 개선 인사이트",
         ico: "◇",
-        href: (exId) => (exId ? `/studio/insights/${exId}` : "/studio"),
+        href: (exId) => (exId ? `/studio/insights/${exId}` : "/studio/exhibitions"),
         match: (p) => p.startsWith("/studio/insights"),
       },
     ],
@@ -130,16 +144,7 @@ export const STUDIO_NAV_GROUPS: StudioNavGroup[] = [
 
 /** 비계약: 제품 데이터 항목 없음 */
 export const STUDIO_NAV_UNCONTRACTED: StudioNavItem[] = [
-  {
-    id: "exhibitions",
-    label: "전시 관리",
-    ico: "▧",
-    href: () => "/studio",
-    match: (p) =>
-      p === "/studio" ||
-      (p.startsWith("/studio/exhibitions/") &&
-        !p.startsWith("/studio/exhibitions/new")),
-  },
+  EXHIBITIONS_NAV_ITEM,
   REGISTER_NAV_ITEM,
   {
     id: "contract",
@@ -171,11 +176,14 @@ export function crumbLabel(pathname: string): string {
   if (pathname.startsWith("/studio/insights")) return "전시 개선 인사이트";
   if (pathname.startsWith("/studio/connections")) return "외부 서비스 연동";
   if (pathname.startsWith("/studio/settings")) return "갤러리 설정";
-  if (pathname === "/studio/exhibitions/new") return "새 전시 등록";
+  if (pathname === "/studio/exhibitions/new" || pathname.startsWith("/studio/exhibitions/new")) {
+    return "새 전시 등록";
+  }
   if (/\/theme-color$/.test(pathname)) return "테마 색";
   if (/\/review$/.test(pathname)) return "배치";
   if (/\/qr$/.test(pathname)) return "QR";
-  if (pathname === "/studio") return "전시 관리";
+  if (pathname === "/studio/exhibitions") return "전시 관리";
+  if (pathname === "/studio") return "고객 인텔리전스";
   return "스튜디오";
 }
 

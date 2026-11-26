@@ -279,7 +279,7 @@ describe("M2 네비", () => {
 
 describe("M1·M6 전시 관리 표", () => {
   it("열·버튼 라벨", () => {
-    const src = read("app/studio/page.tsx");
+    const src = read("app/studio/exhibitions/page.tsx");
     const heads = [...src.matchAll(/<th[^>]*>([^<]*)<\/th>/g)].map((m) => m[1]);
     expect(heads.slice(0, 7)).toEqual([
       "전시",

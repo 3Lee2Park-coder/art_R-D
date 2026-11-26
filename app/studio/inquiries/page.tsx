@@ -1,50 +1,87 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { usePathname } from "next/navigation";
 import { useApp } from "@/components/providers";
-import { Frame, PageTitle } from "@/components/ui";
+import { Frame } from "@/components/ui";
+import { CustomerDrawer } from "@/components/studio/CustomerDrawer";
+import { InquiryDrawer } from "@/components/studio/InquiryDrawer";
 import { isOnOrBeforeContractEnd } from "@/lib/leaflet/contractCutoff";
 import { listStudioInquiries, type Inquiry } from "@/lib/leaflet/inquiry";
+import type { InquiryStatus } from "@/lib/leaflet/inquiryStatus";
 import { formatDate } from "@/lib/format";
-import { usePathname } from "next/navigation";
 import { KEYS } from "@/lib/storage";
 import { resolveSelectedExhibitionId } from "@/lib/studio/nav";
 import { downloadCsv } from "@/lib/studio/exportCsv";
 import { buildInquiriesCsvRows, CSV_FILENAMES } from "@/lib/studio/studioCsv";
+import { getInquiryFollowUp } from "@/lib/studio/inquiryFollowUp";
+import { getStudioGalleryCustomer } from "@/lib/studio/studioCustomers";
+import { canMutateStudioInquiry } from "@/lib/studioAccess";
+import { normalizeContactKey } from "@/lib/leaflet/contactKey";
+import { customerIdFromKeys } from "@/lib/leaflet/customersFromSource";
+import type { GalleryCustomerDetail } from "@/lib/leaflet/customersFromSource";
+
+type StatusFilter = "전체" | InquiryStatus;
+
+function customerIdForInquiry(inq: Inquiry): string | null {
+  const key = normalizeContactKey(inq.contactValue, inq.contactMethod);
+  if (!key) return null;
+  return customerIdFromKeys([key]);
+}
 
 export default function StudioInquiriesPage() {
   const app = useApp();
   const pathname = usePathname();
   const gallery = app.galleries.find((g) => g.id === app.myGalleryId);
+  const shows = useMemo(
+    () => app.exhibitions.filter((e) => e.galleryId === app.myGalleryId),
+    [app.exhibitions, app.myGalleryId],
+  );
   const [items, setItems] = useState<Inquiry[]>([]);
+  const [selectedExId, setSelectedExId] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<StatusFilter>("전체");
+  const [drawerInquiry, setDrawerInquiry] = useState<Inquiry | null>(null);
+  const [drawerCustomer, setDrawerCustomer] = useState<GalleryCustomerDetail | null>(null);
+
+  const canMutate = canMutateStudioInquiry(app.role, gallery?.contractState);
+  const cutoff =
+    gallery?.contractState === "ended" ? gallery.contractEndAt : null;
+  const exhibitionIds = shows.map((e) => e.id);
 
   useEffect(() => {
     if (!app.ready) return;
     setItems(listStudioInquiries());
-  }, [app.ready]);
+    const stored = localStorage.getItem(KEYS.studioExhibitionId);
+    setSelectedExId(resolveSelectedExhibitionId(shows, stored, pathname));
+  }, [app.ready, shows, pathname]);
 
-  const mine = useMemo(() => {
-    const galleryShowIds = new Set(
-      app.exhibitions.filter((e) => e.galleryId === app.myGalleryId).map((e) => e.id),
-    );
-    const endAt =
-      gallery?.contractState === "ended" ? gallery.contractEndAt : null;
+  const selected = useMemo(() => {
+    if (!selectedExId) return [];
     return items.filter((i) => {
-      if (!galleryShowIds.has(i.exhibitionId)) return false;
-      if (endAt && !isOnOrBeforeContractEnd(i.createdAt, endAt)) return false;
+      if (i.exhibitionId !== selectedExId) return false;
+      if (cutoff && !isOnOrBeforeContractEnd(i.createdAt, cutoff)) return false;
       return true;
     });
-  }, [items, app.exhibitions, app.myGalleryId, gallery?.contractState, gallery?.contractEndAt]);
+  }, [items, selectedExId, cutoff]);
+
+  const filtered = selected.filter((q) => {
+    if (filter !== "전체" && q.status !== filter) return false;
+    const art = app.artworks.find((a) => a.id === q.inquiredArtworkIds[0]);
+    const hay = `${q.id}${q.name}${art?.title ?? ""}${q.message ?? ""}`.toLowerCase();
+    return hay.includes(query.toLowerCase());
+  });
+
+  const kpiBase = selected;
+  const kpis = {
+    전체: kpiBase.length,
+    신규: kpiBase.filter((q) => q.status === "신규").length,
+    "후속 예정": kpiBase.filter((q) => q.status === "후속 예정").length,
+    "연락 완료": kpiBase.filter((q) => q.status === "연락 완료").length,
+  };
 
   function exportCsv() {
-    const shows = app.exhibitions.filter((e) => e.galleryId === app.myGalleryId);
-    const selected = resolveSelectedExhibitionId(
-      shows,
-      localStorage.getItem(KEYS.studioExhibitionId),
-      pathname,
-    );
-    if (!selected) return;
+    if (!selectedExId) return;
     const rows = buildInquiriesCsvRows(
       {
         role: app.role,
@@ -52,48 +89,201 @@ export default function StudioInquiriesPage() {
         exhibitions: app.exhibitions,
         artworkTitle: (id) => app.artworks.find((a) => a.id === id)?.title ?? "",
       },
-      selected,
+      selectedExId,
     );
     if (rows) downloadCsv(CSV_FILENAMES.inquiries, rows);
   }
 
   return (
     <Frame width="utility">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <PageTitle title="문의 인박스" kicker={gallery?.name} />
+      <div className="flex flex-wrap items-start justify-between gap-3 page-headline">
+        <div>
+          <h1>문의 인박스</h1>
+          <p className="lead">
+            선택 전시에서 들어온 작품 문의를 담당자·상태·후속 연락 일정으로 관리합니다.
+          </p>
+        </div>
         <button type="button" className="btn btn-secondary" onClick={exportCsv}>
           문의 내보내기
         </button>
       </div>
-      {mine.length === 0 ? (
-        <p className="text-[14px] text-mute">데이터 부족</p>
-      ) : (
-        <ul className="border-t border-hairline">
-          {mine.map((inq) => {
-            const art = app.artworks.find((a) => a.id === inq.inquiredArtworkIds[0]);
-            return (
-              <li key={inq.id} className="border-b border-hairline py-4">
-                <Link href={`/studio/inquiries/${inq.id}`} className="block no-underline">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <h2 className="m-0 text-[17px] font-semibold text-ink">{inq.name}</h2>
-                    <span className="text-[14px] text-mute">{inq.status}</span>
-                  </div>
-                  <p className="mt-1 m-0 text-[14px] text-mute">
-                    {art?.title ?? inq.inquiredArtworkIds[0]} · 판매 결과{" "}
-                    {inq.saleResult ?? "미입력"}
-                  </p>
-                  <p className="mt-1 m-0 text-[13px] text-mute">{formatDate(inq.createdAt.slice(0, 10))}</p>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-      <p className="mt-8">
-        <Link href="/studio" className="link">
-          전시 관리
-        </Link>
-      </p>
+
+      <div className="kpi-grid">
+        <div className="kpi-card">
+          <small>전체 문의</small>
+          <b>{kpis.전체}건</b>
+        </div>
+        <div className="kpi-card">
+          <small>신규</small>
+          <b>{kpis.신규}건</b>
+        </div>
+        <div className="kpi-card">
+          <small>후속 예정</small>
+          <b>{kpis["후속 예정"]}건</b>
+        </div>
+        <div className="kpi-card">
+          <small>연락 완료</small>
+          <b>{kpis["연락 완료"]}건</b>
+        </div>
+      </div>
+
+      <div className="studio-section-card">
+        <div className="toolbar-row">
+          <input
+            className="search-input"
+            placeholder="문의 ID, 고객, 작품명 검색"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+          <div className="filter-pills">
+            {(
+              ["전체", "신규", "후속 예정", "연락 완료", "종료"] as StatusFilter[]
+            ).map((f) => (
+              <button
+                key={f}
+                type="button"
+                data-active={filter === f ? "true" : "false"}
+                onClick={() => setFilter(f)}
+              >
+                {f}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="table-wrap">
+          <table className="studio-table">
+            <thead>
+              <tr>
+                <th>접수</th>
+                <th>고객</th>
+                <th>문의 작품</th>
+                <th>유입 경로</th>
+                <th>상태</th>
+                <th>담당자</th>
+                <th>후속 일정</th>
+                <th aria-label="상세" />
+              </tr>
+            </thead>
+            <tbody>
+              {filtered.length === 0 ? (
+                <tr>
+                  <td colSpan={8} className="studio-empty">
+                    문의가 없습니다.
+                  </td>
+                </tr>
+              ) : (
+                filtered.map((q) => {
+                  const art = app.artworks.find(
+                    (a) => a.id === q.inquiredArtworkIds[0],
+                  );
+                  const artist = art
+                    ? app.artists.find((a) => a.id === art.artistId)?.name
+                    : null;
+                  const due = getInquiryFollowUp(q.id).due;
+                  return (
+                    <tr
+                      key={q.id}
+                      className="clickable"
+                      onClick={() => setDrawerInquiry(q)}
+                    >
+                      <td>
+                        <b>{q.id}</b>
+                        <div className="text-mute" style={{ fontSize: 9 }}>
+                          {formatDate(q.createdAt.slice(0, 10))}
+                        </div>
+                      </td>
+                      <td>
+                        <b>{q.name || "이름 없음"}</b>
+                      </td>
+                      <td>
+                        <div className="rank-row" style={{ border: 0, padding: 0 }}>
+                          {art?.imageUrl ? (
+                             
+                            <img className="work-thumb" src={art.imageUrl} alt="" />
+                          ) : (
+                            <div className="work-thumb" />
+                          )}
+                          <div>
+                            <b>{art?.title ?? "작품 정보 없음"}</b>
+                            <div className="text-mute" style={{ fontSize: 9 }}>
+                              {artist ?? ""}
+                            </div>
+                          </div>
+                        </div>
+                      </td>
+                      <td>—</td>
+                      <td>
+                        <span className="status-badge" data-status={q.status}>
+                          {q.status}
+                        </span>
+                      </td>
+                      <td>미배정</td>
+                      <td>{due || "—"}</td>
+                      <td>
+                        <button
+                          type="button"
+                          className="btn btn-secondary"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setDrawerInquiry(q);
+                          }}
+                        >
+                          상세
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <InquiryDrawer
+        open={Boolean(drawerInquiry)}
+        inquiry={drawerInquiry}
+        customerName={drawerInquiry?.name ?? null}
+        customerId={drawerInquiry ? customerIdForInquiry(drawerInquiry) : null}
+        customerEmail={
+          drawerInquiry?.contactMethod === "email"
+            ? drawerInquiry.contactValue
+            : null
+        }
+        customerPhone={
+          drawerInquiry?.contactMethod === "phone"
+            ? drawerInquiry.contactValue
+            : null
+        }
+        artworks={app.artworks}
+        artists={app.artists}
+        canMutate={canMutate}
+        onClose={() => setDrawerInquiry(null)}
+        onOpenCustomer={(id) => {
+          if (!app.myGalleryId) return;
+          const detail = getStudioGalleryCustomer({
+            galleryId: app.myGalleryId,
+            exhibitionIds,
+            contractEndAt: cutoff,
+            customerId: id,
+          });
+          setDrawerCustomer(detail);
+        }}
+        onSaved={(inq) => {
+          setDrawerInquiry(inq);
+          setItems(listStudioInquiries());
+        }}
+      />
+
+      <CustomerDrawer
+        open={Boolean(drawerCustomer)}
+        customer={drawerCustomer}
+        artworks={app.artworks}
+        artists={app.artists}
+        exhibitions={shows}
+        canEditMemo={canMutate}
+        onClose={() => setDrawerCustomer(null)}
+      />
     </Frame>
   );
 }

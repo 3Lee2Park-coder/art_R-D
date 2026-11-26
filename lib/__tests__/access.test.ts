@@ -23,8 +23,9 @@ describe("accessDecision studio login + contract", () => {
     });
   });
 
-  it("비계약 리포트·문의·고객 → /studio/contract (notice 없음)", () => {
+  it("비계약 리포트·문의·고객·인텔리전스 홈 → /studio/contract (notice 없음)", () => {
     for (const path of [
+      "/studio",
       "/studio/reports/ex-alley",
       "/studio/reports/ex-edge",
       "/studio/inquiries",
@@ -40,8 +41,10 @@ describe("accessDecision studio login + contract", () => {
     }
   });
 
-  it("비계약 /studio·계약 안내는 허용", () => {
-    expect(accessDecision("gallery-uncontracted", "/studio")).toEqual({ ok: true });
+  it("비계약 전시 관리·계약 안내는 허용", () => {
+    expect(accessDecision("gallery-uncontracted", "/studio/exhibitions")).toEqual({
+      ok: true,
+    });
     expect(accessDecision("gallery-uncontracted", "/studio/contract")).toEqual({
       ok: true,
     });
@@ -56,7 +59,7 @@ describe("accessDecision studio login + contract", () => {
     });
   });
 
-  it("종료 계약은 QR·배치·테마·등록을 /studio로", () => {
+  it("종료 계약은 QR·배치·테마·등록을 /studio/exhibitions로", () => {
     const blocked = "이 페이지를 열 수 없습니다.";
     for (const path of [
       "/studio/exhibitions/ex-tide/qr",
@@ -66,14 +69,14 @@ describe("accessDecision studio login + contract", () => {
     ]) {
       expect(accessDecision("gallery-ended", path)).toEqual({
         ok: false,
-        to: "/studio",
+        to: "/studio/exhibitions",
         notice: blocked,
       });
       expect(
         accessDecision("gallery-contracted", path, { contractState: "ended" }),
       ).toEqual({
         ok: false,
-        to: "/studio",
+        to: "/studio/exhibitions",
         notice: blocked,
       });
     }
@@ -98,7 +101,7 @@ describe("accessDecision studio login + contract", () => {
     ]) {
       expect(accessDecision("gallery-uncontracted", path)).toEqual({
         ok: false,
-        to: "/studio",
+        to: "/studio/exhibitions",
         notice: "이 페이지를 열 수 없습니다.",
       });
     }
@@ -111,7 +114,7 @@ describe("accessDecision studio login + contract", () => {
     ]) {
       expect(accessDecision("gallery-ended", path)).toEqual({
         ok: false,
-        to: "/studio",
+        to: "/studio/exhibitions",
         notice: "이 페이지를 열 수 없습니다.",
       });
     }

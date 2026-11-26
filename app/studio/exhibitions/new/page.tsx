@@ -240,7 +240,7 @@ function NewExhibitionWizard() {
 
     localStorage.removeItem(KEYS.wizardDraft);
     router.push(
-      contracted ? `/studio/exhibitions/${exhibitionId}/review` : "/studio",
+      contracted ? `/studio/exhibitions/${exhibitionId}/review` : "/studio/exhibitions",
     );
   }
 
@@ -777,7 +777,7 @@ function NewExhibitionWizard() {
             <button type="submit" className="btn btn-primary">
               {WIZARD_LABELS.submit}
             </button>
-            <Link href="/studio" className="btn btn-secondary">
+            <Link href="/studio/exhibitions" className="btn btn-secondary">
               {WIZARD_LABELS.cancel}
             </Link>
           </div>
