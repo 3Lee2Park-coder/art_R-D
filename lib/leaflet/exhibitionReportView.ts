@@ -34,6 +34,8 @@ export type ReportBarRow = {
 export type ReportFunnelStep = {
   label: string;
   value: number | null;
+  /** QR 접속 대비 너비 %. value null이면 0 */
+  pct: number;
 };
 
 export type ReportArtworkRow = {
@@ -42,8 +44,18 @@ export type ReportArtworkRow = {
   recordCount: number;
   interestCount: number;
   inquiryCount: number;
-  recommendationCount: number;
-  similarCount: number;
+  /** null → 「추정 불가」 */
+  averageDwellLabel: string | null;
+  topEmotionLabel: string | null;
+};
+
+export type ReportSimilarRow = {
+  artworkId: string;
+  label: string;
+  exposureCount: number;
+  interestAfter: number;
+  interestRate: number | null;
+  inquiryAfter: number;
 };
 
 export type ReportZoneRow = {
@@ -69,12 +81,13 @@ export type ExhibitionReportViewModel = {
   hourlyTrend: ReportTrendPoint[];
   funnel: ReportFunnelStep[];
   styles: ReportBarRow[];
-  typeNames: ReportBarRow[];
   artworkRows: ReportArtworkRow[];
-  /** 추천 건수가 전부 0이면 true → 열에 빈 문구 */
-  recommendationsAllEmpty: boolean;
-  /** 가장 닮은 작품 건수가 전부 0이면 true → 열에 빈 문구 */
-  similarAllEmpty: boolean;
+  similarPerformance: {
+    totalExposure: number;
+    interestAfterRecommend: number | null;
+    inquiryAfter: number;
+    rows: ReportSimilarRow[];
+  };
   inquiryTotal: number;
   inquiryByStatus: { label: InquiryStatus; count: number }[];
   saleSummary: { label: string; count: number }[];
@@ -106,6 +119,14 @@ export type ExhibitionReportViewExtras = {
    * RestArt 추천 작품(전시 밖)은 추천 칸/표에서만 다룬다.
    */
   exhibitionArtworkIds?: readonly string[];
+  /** 홈 buildRelationshipSignal과 동일 소스. null이면 KPI 「추정 불가」 */
+  interestAfterRecommend?: number | null;
+  /** 작품별 체류·감성 (관심 분석 artworkRows와 맞출 때) */
+  artworkMeta?: Record<
+    string,
+    { averageDwellLabel: string | null; topEmotionLabel: string | null }
+  >;
+  similarRows?: ReportSimilarRow[];
 };
 
 function pctOf(value: number, total: number): number {
@@ -120,15 +141,18 @@ function formatDwellSec(sec: number): string {
   return s > 0 ? `${m}분 ${s}초` : `${m}분`;
 }
 
-function toArtworkRow(r: ExhibitionReportArtworkStat): ReportArtworkRow {
+function toArtworkRow(
+  r: ExhibitionReportArtworkStat,
+  meta?: { averageDwellLabel: string | null; topEmotionLabel: string | null },
+): ReportArtworkRow {
   return {
     artworkId: r.artworkId,
     label: r.title ?? r.artworkId,
     recordCount: r.recordCount,
     interestCount: r.interestCount,
     inquiryCount: r.inquiryCount,
-    recommendationCount: r.recommendationCount,
-    similarCount: r.similarCount,
+    averageDwellLabel: meta?.averageDwellLabel ?? null,
+    topEmotionLabel: meta?.topEmotionLabel ?? null,
   };
 }
 
@@ -164,7 +188,14 @@ export function toExhibitionReportView(
     { label: "관심 등록", value: interestTotal, unit: "건" },
     { label: "작품 문의", value: report.inquiries.total, unit: "건" },
     { label: "연락처 확보 고객", value: contactsSecuredCount, unit: "명" },
-    { label: "추천 후 관심 등록", value: null, unit: "회" },
+    {
+      label: "추천 후 관심 등록",
+      value:
+        extras.interestAfterRecommend === undefined
+          ? null
+          : extras.interestAfterRecommend,
+      unit: "회",
+    },
   ];
 
   const styleTotal =
@@ -175,14 +206,8 @@ export function toExhibitionReportView(
     pct: pctOf(report.styles[id], styleTotal),
   }));
 
-  const typeTotal = report.typeNames.reduce((s, t) => s + t.count, 0) || 0;
-  const typeNames: ReportBarRow[] = report.typeNames.map((t) => ({
-    label: t.typeName,
-    value: t.count,
-    pct: pctOf(t.count, typeTotal),
-  }));
-
-  const funnel: ReportFunnelStep[] = [
+  const funnelBase = qrOpens && qrOpens > 0 ? qrOpens : 0;
+  const funnelRaw: { label: string; value: number | null }[] = [
     { label: "QR 접속", value: qrOpens },
     { label: "고유 체크인", value: uniqueCheckIns },
     { label: "기록 시작", value: recordStarts },
@@ -190,19 +215,34 @@ export function toExhibitionReportView(
     { label: "작품 관심 등록", value: interestTotal },
     { label: "작품 문의", value: report.inquiries.total },
   ];
+  const funnel: ReportFunnelStep[] = funnelRaw.map((step) => ({
+    ...step,
+    pct:
+      step.value == null || funnelBase <= 0
+        ? 0
+        : Math.min(100, (step.value / funnelBase) * 100),
+  }));
 
-  const allRows = report.artworkStats.map(toArtworkRow);
+  const allRows = report.artworkStats.map((r) =>
+    toArtworkRow(r, extras.artworkMeta?.[r.artworkId]),
+  );
   const ownIds = extras.exhibitionArtworkIds
     ? new Set(extras.exhibitionArtworkIds)
     : null;
   const artworkRows = ownIds
     ? allRows.filter((r) => ownIds.has(r.artworkId))
     : allRows;
-  // 추천은 전시 밖 작품이므로 빈 문구 판단은 필터 전 전체 행 기준
-  const recommendationsAllEmpty =
-    allRows.length === 0 || allRows.every((r) => r.recommendationCount === 0);
-  const similarAllEmpty =
-    allRows.length === 0 || allRows.every((r) => r.similarCount === 0);
+
+  const similarRows = extras.similarRows ?? [];
+  const similarPerformance = {
+    totalExposure: similarRows.reduce((n, r) => n + r.exposureCount, 0),
+    interestAfterRecommend:
+      extras.interestAfterRecommend === undefined
+        ? null
+        : extras.interestAfterRecommend,
+    inquiryAfter: similarRows.reduce((n, r) => n + r.inquiryAfter, 0),
+    rows: similarRows,
+  };
 
   const inquiryByStatus = (
     ["신규", "연락 완료", "후속 예정", "종료"] as const
@@ -258,10 +298,8 @@ export function toExhibitionReportView(
     hourlyTrend,
     funnel,
     styles,
-    typeNames,
     artworkRows,
-    recommendationsAllEmpty,
-    similarAllEmpty,
+    similarPerformance,
     inquiryTotal: report.inquiries.total,
     inquiryByStatus,
     saleSummary,

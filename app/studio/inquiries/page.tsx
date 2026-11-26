@@ -1,17 +1,15 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { usePathname } from "next/navigation";
 import { useApp } from "@/components/providers";
 import { Frame } from "@/components/ui";
 import { CustomerDrawer } from "@/components/studio/CustomerDrawer";
 import { InquiryDrawer } from "@/components/studio/InquiryDrawer";
+import { useStudioExhibition } from "@/components/studio/StudioExhibitionContext";
 import { isOnOrBeforeContractEnd } from "@/lib/leaflet/contractCutoff";
 import { listStudioInquiries, type Inquiry } from "@/lib/leaflet/inquiry";
 import type { InquiryStatus } from "@/lib/leaflet/inquiryStatus";
 import { formatDate } from "@/lib/format";
-import { KEYS } from "@/lib/storage";
-import { resolveSelectedExhibitionId } from "@/lib/studio/nav";
 import { downloadCsv } from "@/lib/studio/exportCsv";
 import { buildInquiriesCsvRows, CSV_FILENAMES } from "@/lib/studio/studioCsv";
 import { getInquiryFollowUp } from "@/lib/studio/inquiryFollowUp";
@@ -20,6 +18,11 @@ import { canMutateStudioInquiry } from "@/lib/studioAccess";
 import { normalizeContactKey } from "@/lib/leaflet/contactKey";
 import { customerIdFromKeys } from "@/lib/leaflet/customersFromSource";
 import type { GalleryCustomerDetail } from "@/lib/leaflet/customersFromSource";
+
+function inquirySourceLabel(inq: Inquiry): string {
+  if (inq.leafletId) return "카드 5 · 작품 문의";
+  return "—";
+}
 
 type StatusFilter = "전체" | InquiryStatus;
 
@@ -31,14 +34,13 @@ function customerIdForInquiry(inq: Inquiry): string | null {
 
 export default function StudioInquiriesPage() {
   const app = useApp();
-  const pathname = usePathname();
+  const { selectedExhibitionId: selectedExId } = useStudioExhibition();
   const gallery = app.galleries.find((g) => g.id === app.myGalleryId);
   const shows = useMemo(
     () => app.exhibitions.filter((e) => e.galleryId === app.myGalleryId),
     [app.exhibitions, app.myGalleryId],
   );
   const [items, setItems] = useState<Inquiry[]>([]);
-  const [selectedExId, setSelectedExId] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<StatusFilter>("전체");
   const [drawerInquiry, setDrawerInquiry] = useState<Inquiry | null>(null);
@@ -52,9 +54,7 @@ export default function StudioInquiriesPage() {
   useEffect(() => {
     if (!app.ready) return;
     setItems(listStudioInquiries());
-    const stored = localStorage.getItem(KEYS.studioExhibitionId);
-    setSelectedExId(resolveSelectedExhibitionId(shows, stored, pathname));
-  }, [app.ready, shows, pathname]);
+  }, [app.ready, selectedExId]);
 
   const selected = useMemo(() => {
     if (!selectedExId) return [];
@@ -211,7 +211,7 @@ export default function StudioInquiriesPage() {
                           </div>
                         </div>
                       </td>
-                      <td>—</td>
+                      <td>{inquirySourceLabel(q)}</td>
                       <td>
                         <span className="status-badge" data-status={q.status}>
                           {q.status}

@@ -26,6 +26,8 @@ export type ZoneAnalyticsRow = {
   participatingSessions: number;
   /** null → 「추정 불가」 */
   averageDwellSec: number | null;
+  /** 유효 체류 표본 합. 없으면 null */
+  totalDwellSec: number | null;
   dwellSampleCount: number;
   topEmotionLabel: string | null;
 };
@@ -217,6 +219,10 @@ export function buildZonesAnalytics(input: {
       occupancyPct = Math.round((occupiedWidthM / z.wallLengthM) * 1000) / 10;
     }
 
+    const dwellSum =
+      dwellSamples.length > 0
+        ? dwellSamples.reduce((s, n) => s + n, 0)
+        : null;
     return {
       zoneId: z.zoneId,
       name: z.name,
@@ -227,9 +233,8 @@ export function buildZonesAnalytics(input: {
       recordCount,
       participatingSessions: sessionIds.size,
       averageDwellSec:
-        dwellSamples.length > 0
-          ? dwellSamples.reduce((s, n) => s + n, 0) / dwellSamples.length
-          : null,
+        dwellSum != null ? dwellSum / dwellSamples.length : null,
+      totalDwellSec: dwellSum,
       dwellSampleCount: dwellSamples.length,
       topEmotionLabel: emotionLabel(emotionCounts),
     };

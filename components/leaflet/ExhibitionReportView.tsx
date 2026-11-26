@@ -1,269 +1,309 @@
 "use client";
 
-import { SectionHeader } from "@/components/ui";
+import Link from "next/link";
+import { HourlyBarChart } from "@/components/studio/charts/HourlyBarChart";
+import { MiniBars } from "@/components/studio/charts/MiniBars";
+import { VisitLineChart } from "@/components/studio/charts/VisitLineChart";
 import {
   EMPTY_ARTWORK_ROWS,
   EMPTY_INESTIMABLE,
   EMPTY_INSUFFICIENT,
-  EMPTY_RECOMMENDATIONS,
-  LABEL_UNSPECIFIED,
   type ExhibitionReportViewModel,
 } from "@/lib/leaflet/exhibitionReportView";
+import type { ReportSessionRow } from "@/lib/studio/reportSessions";
+import type { Artwork, Artist } from "@/lib/types";
 
 function KpiGrid({ items }: { items: ExhibitionReportViewModel["kpis"] }) {
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+    <div className="kpi-grid">
       {items.map((kpi) => (
-        <div key={kpi.label} className="utility-panel !p-4">
-          <p className="m-0 text-[13px] text-mute">{kpi.label}</p>
-          <p className="mt-1 mb-0 text-[20px] font-semibold tabular-nums">
+        <div key={kpi.label} className="kpi-card">
+          <small>{kpi.label}</small>
+          <b>
             {kpi.value === null ? (
-              <span className="text-[14px] font-normal text-mute">{EMPTY_INESTIMABLE}</span>
+              <span style={{ fontSize: 14, fontWeight: 500 }}>{EMPTY_INESTIMABLE}</span>
             ) : (
-              <>
-                {kpi.value}
-                <span className="ml-0.5 text-[13px] font-normal text-mute">{kpi.unit}</span>
-              </>
+              `${kpi.value}${kpi.unit}`
             )}
-          </p>
+          </b>
         </div>
       ))}
     </div>
   );
 }
 
-function BarList({ rows }: { rows: { label: string; value: number; pct: number }[] }) {
-  if (rows.every((r) => r.value === 0)) {
-    return <p className="m-0 text-[14px] text-mute">{EMPTY_INSUFFICIENT}</p>;
-  }
-  return (
-    <ul className="m-0 flex list-none flex-col gap-2 p-0">
-      {rows.map((row) => (
-        <li key={row.label} className="flex items-center gap-3 text-[14px]">
-          <span className="w-28 shrink-0">{row.label}</span>
-          <div className="h-2 min-w-0 flex-1 rounded-sm bg-hairline">
-            <div className="h-2 rounded-sm bg-ink" style={{ width: `${row.pct}%` }} />
-          </div>
-          <span className="w-10 shrink-0 text-right tabular-nums">{row.value}</span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function EmptyCard({
-  title,
-  message,
-  points,
+function WorkCell({
+  artworkId,
+  label,
+  artworks,
+  artists,
 }: {
-  title: string;
-  message: string | null;
-  points?: { label: string; count: number }[];
+  artworkId: string;
+  label: string;
+  artworks: Artwork[];
+  artists: Artist[];
 }) {
+  const art = artworks.find((a) => a.id === artworkId);
+  const artist = art
+    ? artists.find((x) => x.id === art.artistId)?.name ?? ""
+    : "";
   return (
-    <section className="utility-panel">
-      <SectionHeader title={title} />
-      {message ? (
-        <p className="m-0 text-[14px] text-mute">{message}</p>
-      ) : points && points.length > 0 ? (
-        <ul className="m-0 flex list-none flex-col gap-1 p-0 text-[13px]">
-          {points.map((p) => (
-            <li key={p.label} className="flex justify-between gap-2">
-              <span>{p.label}</span>
-              <span className="tabular-nums">{p.count}</span>
-            </li>
-          ))}
-        </ul>
+    <div className="rank-row" style={{ border: 0, padding: 0 }}>
+      {art?.imageUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img className="work-thumb" src={art.imageUrl} alt="" />
       ) : (
-        <p className="m-0 text-[14px] text-mute">{EMPTY_INESTIMABLE}</p>
+        <div className="work-thumb" />
       )}
-    </section>
+      <div>
+        <b>{art?.title ?? label}</b>
+        <div className="text-mute" style={{ fontSize: 9 }}>
+          {artist}
+        </div>
+      </div>
+    </div>
   );
 }
 
-export function ExhibitionReportView({ model }: { model: ExhibitionReportViewModel }) {
+export function ExhibitionReportView({
+  model,
+  artworks = [],
+  artists = [],
+  sessionRows = [],
+  statusLabel,
+}: {
+  model: ExhibitionReportViewModel;
+  artworks?: Artwork[];
+  artists?: Artist[];
+  sessionRows?: ReportSessionRow[];
+  statusLabel?: string;
+}) {
+  const styleBars = model.styles.map((s) => ({
+    label: s.label,
+    value: s.pct,
+    pct: s.pct,
+  }));
+  const funnelBars = model.funnel.map((s) => ({
+    label: s.label,
+    value: s.value ?? 0,
+    pct: s.pct,
+  }));
+  const interestRate =
+    model.similarPerformance.totalExposure > 0 &&
+    model.similarPerformance.interestAfterRecommend != null
+      ? Math.round(
+          (model.similarPerformance.interestAfterRecommend /
+            model.similarPerformance.totalExposure) *
+            100,
+        )
+      : null;
+
   return (
-    <div className="flex flex-col gap-8">
-      <p className="m-0 text-[13px]">
-        <span className="text-mute">테마 색</span> {model.themeColorName}
-      </p>
+    <div className="flex flex-col gap-6">
+      {statusLabel ? (
+        <p className="m-0">
+          <span className="badge">{statusLabel}</span>
+        </p>
+      ) : null}
 
       <section>
-        <SectionHeader title="요약" />
         <KpiGrid items={model.kpis} />
       </section>
 
-      <div className="grid gap-4 md:grid-cols-2">
-        <EmptyCard
-          title="날짜별 전시 방문 추이"
-          message={model.visitTrendEmpty}
-          points={model.visitTrend}
-        />
-        <EmptyCard
-          title="시간대별 전시 방문 추이"
-          message={model.hourlyTrendEmpty}
-          points={model.hourlyTrend}
-        />
+      <div className="section-grid">
+        <div className="studio-section-card">
+          <h2>날짜별 전시 방문 추이</h2>
+          <p className="section-sub">고유 QR 체크인 세션 · 날짜별</p>
+          {model.visitTrendEmpty ? (
+            <div className="studio-empty">{model.visitTrendEmpty}</div>
+          ) : (
+            <VisitLineChart points={model.visitTrend} />
+          )}
+        </div>
+        <div className="studio-section-card">
+          <h2>시간대별 전시 방문 추이</h2>
+          <p className="section-sub">고유 QR 체크인 세션 · 2시간 단위</p>
+          {model.hourlyTrendEmpty ? (
+            <div className="studio-empty">{model.hourlyTrendEmpty}</div>
+          ) : (
+            <HourlyBarChart points={model.hourlyTrend} />
+          )}
+        </div>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
-        <section className="utility-panel">
-          <SectionHeader title="관람 참여 퍼널" />
-          <ul className="m-0 flex list-none flex-col gap-2 p-0">
-            {model.funnel.map((step) => (
-              <li key={step.label} className="flex justify-between gap-3 text-[14px]">
-                <span>{step.label}</span>
-                <span className="tabular-nums text-mute">
-                  {step.value === null ? EMPTY_INESTIMABLE : step.value}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section className="utility-panel">
-          <SectionHeader title="관람 스타일 분포" />
-          <BarList rows={model.styles} />
-          {model.typeNames.length > 0 ? (
-            <div className="mt-6">
-              <p className="mb-2 text-[14px] font-semibold">유형명</p>
-              <BarList rows={model.typeNames} />
-            </div>
-          ) : null}
-        </section>
+      <div className="section-grid">
+        <div className="studio-section-card">
+          <h2>관람 참여 퍼널</h2>
+          <p className="section-sub">동일한 전시·기간 기준</p>
+          <MiniBars rows={funnelBars} mode="absolute" />
+        </div>
+        <div className="studio-section-card">
+          <h2>관람 스타일 분포</h2>
+          <p className="section-sub">리플릿 기준 v1 · 실험 지표</p>
+          <MiniBars rows={styleBars} mode="percent" />
+        </div>
       </div>
 
-      <section className="utility-panel">
-        <SectionHeader title="작품별 관람·관심 데이터" />
+      <div className="studio-section-card">
+        <h2>작품별 관람·관심 데이터</h2>
+        <p className="section-sub">촬영 기록 · 관심 등록 · 문의 · 체류 시간</p>
         {model.artworkRows.length === 0 ? (
-          <p className="m-0 text-[14px] text-mute">{EMPTY_ARTWORK_ROWS}</p>
+          <p className="studio-empty">{EMPTY_ARTWORK_ROWS}</p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[40rem] border-collapse text-left text-[14px]">
+          <div className="table-wrap">
+            <table className="studio-table">
               <thead>
-                <tr className="border-b border-hairline">
-                  <th className="py-2 pr-3 font-semibold">작품</th>
-                  <th className="py-2 pr-3 font-semibold">촬영 기록</th>
-                  <th className="py-2 pr-3 font-semibold">관심 등록</th>
-                  <th className="py-2 pr-3 font-semibold">문의</th>
-                  <th className="py-2 pr-3 font-semibold">추천</th>
-                  <th className="py-2 font-semibold">가장 닮은 작품</th>
+                <tr>
+                  <th>작품</th>
+                  <th>촬영 기록</th>
+                  <th>관심 등록</th>
+                  <th>문의</th>
+                  <th>평균 체류 추정</th>
+                  <th>대표 감성</th>
                 </tr>
               </thead>
               <tbody>
                 {model.artworkRows.map((row) => (
-                  <tr key={row.artworkId} className="border-b border-hairline">
-                    <td className="py-2 pr-3">{row.label}</td>
-                    <td className="py-2 pr-3 tabular-nums">{row.recordCount}</td>
-                    <td className="py-2 pr-3 tabular-nums">{row.interestCount}</td>
-                    <td className="py-2 pr-3 tabular-nums">{row.inquiryCount}</td>
-                    <td className="py-2 pr-3 tabular-nums">
-                      {model.recommendationsAllEmpty
-                        ? EMPTY_RECOMMENDATIONS
-                        : row.recommendationCount}
+                  <tr key={row.artworkId}>
+                    <td>
+                      <WorkCell
+                        artworkId={row.artworkId}
+                        label={row.label}
+                        artworks={artworks}
+                        artists={artists}
+                      />
                     </td>
-                    <td className="py-2 tabular-nums">
-                      {model.similarAllEmpty ? EMPTY_INSUFFICIENT : row.similarCount}
-                    </td>
+                    <td>{row.recordCount}</td>
+                    <td>{row.interestCount}</td>
+                    <td>{row.inquiryCount}</td>
+                    <td>{row.averageDwellLabel ?? EMPTY_INESTIMABLE}</td>
+                    <td>{row.topEmotionLabel ?? "—"}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
         )}
-      </section>
+      </div>
 
-      <section className="utility-panel">
-        <SectionHeader title="구역" />
-        {!model.zonesAvailable || model.zones.length === 0 ? (
-          <p className="m-0 text-[14px] text-mute">{EMPTY_INSUFFICIENT}</p>
+      <div className="studio-section-card">
+        <h2>가장 닮은 작품 추천 성과</h2>
+        <p className="section-sub">리플릿에 실제 노출된 추천 작품 기준</p>
+        <div className="kpi-grid" style={{ gridTemplateColumns: "repeat(3, minmax(0,1fr))" }}>
+          <div className="kpi-card">
+            <small>추천 노출</small>
+            <b>{model.similarPerformance.totalExposure}회</b>
+          </div>
+          <div className="kpi-card">
+            <small>추천→관심 등록</small>
+            <b>
+              {interestRate == null ? EMPTY_INESTIMABLE : `${interestRate}%`}
+            </b>
+          </div>
+          <div className="kpi-card">
+            <small>추천 작품 문의</small>
+            <b>{model.similarPerformance.inquiryAfter}건</b>
+          </div>
+        </div>
+        {model.similarPerformance.rows.length === 0 ? (
+          <p className="studio-empty">{EMPTY_INSUFFICIENT}</p>
         ) : (
-          <ul className="m-0 list-none border-t border-hairline p-0">
-            {model.zones.map((z) => (
-              <li
-                key={z.zone}
-                className="flex flex-wrap justify-between gap-2 border-b border-hairline py-2 text-[14px]"
-              >
-                <span>{z.zone}</span>
-                <span className="text-mute">
-                  기록 {z.recordCount}
-                  {" · "}
-                  {z.dwellLabel ? `평균 ${z.dwellLabel}` : EMPTY_INESTIMABLE}
-                </span>
-              </li>
-            ))}
-          </ul>
+          <div className="table-wrap">
+            <table className="studio-table">
+              <thead>
+                <tr>
+                  <th>순위</th>
+                  <th>가장 닮은 작품</th>
+                  <th>추천 노출</th>
+                  <th>관심 등록</th>
+                  <th>관심 전환율</th>
+                  <th>문의</th>
+                </tr>
+              </thead>
+              <tbody>
+                {model.similarPerformance.rows.map((row, i) => (
+                  <tr key={row.artworkId}>
+                    <td>{i + 1}</td>
+                    <td>
+                      <WorkCell
+                        artworkId={row.artworkId}
+                        label={row.label}
+                        artworks={artworks}
+                        artists={artists}
+                      />
+                    </td>
+                    <td>{row.exposureCount}회</td>
+                    <td>{row.interestAfter}회</td>
+                    <td>
+                      <b>
+                        {row.interestRate == null ? "—" : `${row.interestRate}%`}
+                      </b>
+                    </td>
+                    <td>{row.inquiryAfter}건</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
-      </section>
+      </div>
 
-      <section className="utility-panel">
-        <SectionHeader title="이 전시의 고객·리플릿 세션" />
-        <ul className="m-0 list-none border-t border-hairline p-0">
-          <li className="flex justify-between gap-3 border-b border-hairline py-2 text-[14px]">
-            <span>식별</span>
-            <span className="tabular-nums">{model.visitors.identified}</span>
-          </li>
-          <li className="flex justify-between gap-3 border-b border-hairline py-2 text-[14px]">
-            <span>익명</span>
-            <span className="tabular-nums">{model.visitors.anonymous}</span>
-          </li>
-          <li className="flex justify-between gap-3 border-b border-hairline py-2 text-[14px]">
-            <span>{LABEL_UNSPECIFIED}</span>
-            <span className="tabular-nums">{model.visitors.unspecified}</span>
-          </li>
-          <li className="flex justify-between gap-3 border-b border-hairline py-2 text-[14px]">
-            <span>리플릿</span>
-            <span className="tabular-nums">{model.leafletCount}</span>
-          </li>
-        </ul>
-
-        <p className="mt-6 mb-2 text-[14px] font-semibold">문의</p>
-        <ul className="m-0 list-none border-t border-hairline p-0">
-          <li className="flex justify-between gap-3 border-b border-hairline py-2 text-[14px]">
-            <span>전체</span>
-            <span className="tabular-nums">{model.inquiryTotal}</span>
-          </li>
-          {model.inquiryByStatus.map((row) => (
-            <li
-              key={row.label}
-              className="flex justify-between gap-3 border-b border-hairline py-2 text-[14px]"
-            >
-              <span>{row.label}</span>
-              <span className="tabular-nums">{row.count}</span>
-            </li>
-          ))}
-        </ul>
-
-        <p className="mt-6 mb-2 text-[14px] font-semibold">판매 결과</p>
-        <ul className="m-0 list-none border-t border-hairline p-0">
-          {model.saleSummary.map((row) => (
-            <li
-              key={row.label}
-              className="flex justify-between gap-3 border-b border-hairline py-2 text-[14px]"
-            >
-              <span>{row.label}</span>
-              <span className="tabular-nums">{row.count}</span>
-            </li>
-          ))}
-        </ul>
-
-        <p className="mt-6 mb-2 text-[14px] font-semibold">감성</p>
-        {model.emotions.length === 0 ? (
-          <p className="m-0 text-[14px] text-mute">{EMPTY_INSUFFICIENT}</p>
-        ) : (
-          <ul className="m-0 list-none border-t border-hairline p-0">
-            {model.emotions.map((e) => (
-              <li
-                key={e.emotionId}
-                className="flex justify-between gap-3 border-b border-hairline py-2 text-[14px]"
-              >
-                <span>{e.label}</span>
-                <span className="tabular-nums">{e.count}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+      <div className="studio-section-card">
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <h2>이 전시의 고객·리플릿 세션</h2>
+            <p className="section-sub">
+              식별 {model.visitors.identified} · 익명 {model.visitors.anonymous}
+            </p>
+          </div>
+          <Link
+            href={`/studio/exhibitions/${model.exhibitionId}/customers`}
+            className="btn btn-secondary"
+          >
+            이 전시 고객 보기
+          </Link>
+        </div>
+        <div className="table-wrap">
+          <table className="studio-table">
+            <thead>
+              <tr>
+                <th>고객/세션</th>
+                <th>상태</th>
+                <th>리플릿 방문</th>
+                <th>관심 작품</th>
+                <th>가장 닮은 작품</th>
+                <th>문의</th>
+                <th>소식 수신</th>
+              </tr>
+            </thead>
+            <tbody>
+              {sessionRows.length === 0 ? (
+                <tr>
+                  <td colSpan={7} className="studio-empty">
+                    세션이 없습니다.
+                  </td>
+                </tr>
+              ) : (
+                sessionRows.map((row) => (
+                  <tr key={row.key}>
+                    <td>
+                      <b>{row.label}</b>
+                    </td>
+                    <td>
+                      <span className="badge">{row.status}</span>
+                    </td>
+                    <td>{row.leafletVisit}</td>
+                    <td>{row.interestTitles.join(", ") || "—"}</td>
+                    <td>{row.similarTitles.join(", ") || "—"}</td>
+                    <td>{row.inquiryCount}건</td>
+                    <td>{row.newsConsent}</td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
   );
 }

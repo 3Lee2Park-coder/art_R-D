@@ -14,10 +14,12 @@ import { downloadCsv } from "@/lib/studio/exportCsv";
 import { buildAllCustomersCsvRows, CSV_FILENAMES } from "@/lib/studio/studioCsv";
 import {
   getStudioGalleryCustomer,
+  listStudioGalleryCustomerDetails,
   listStudioGalleryCustomers,
   type StudioCustomerListItem,
 } from "@/lib/studio/studioCustomers";
 import type { GalleryCustomerDetail } from "@/lib/leaflet/customersFromSource";
+import { acquisitionExhibitionLabel } from "@/lib/studio/acquisitionExhibition";
 
 type Filter = "전체" | "전시 방문" | "갤러리 등록";
 
@@ -52,6 +54,19 @@ export default function StudioCustomersPage() {
   const exhibitionIds = shows.map((e) => e.id);
 
   const exhibitionIdsKey = exhibitionIds.join(",");
+  const detailsById = useMemo(() => {
+    void tick;
+    if (!app.ready || !allowed || !app.myGalleryId) {
+      return new Map<string, GalleryCustomerDetail>();
+    }
+    const details = listStudioGalleryCustomerDetails({
+      galleryId: app.myGalleryId,
+      exhibitionIds: exhibitionIdsKey ? exhibitionIdsKey.split(",") : [],
+      contractEndAt: cutoff,
+    });
+    return new Map(details.map((d) => [d.customerId, d]));
+  }, [app.ready, allowed, app.myGalleryId, exhibitionIdsKey, cutoff, tick]);
+
   const items = useMemo(() => {
     void tick;
     if (!app.ready || !allowed || !app.myGalleryId) return [];
@@ -195,15 +210,29 @@ export default function StudioCustomersPage() {
                 </tr>
               ) : (
                 filtered.map((c) => {
-                  const firstEx =
-                    c.kind === "manual"
-                      ? ""
-                      : shows.find((e) => e.id === c.visitExhibitionIds[0])?.title ??
-                        "";
+                  const detail = detailsById.get(c.customerId);
+                  const firstEx = detail
+                    ? acquisitionExhibitionLabel(detail, shows, {
+                        isManual: c.kind === "manual",
+                      })
+                    : c.kind === "manual"
+                      ? "갤러리 직접 등록"
+                      : "—";
                   const visitNames = c.visitExhibitionIds
-                    .map((id) => shows.find((e) => e.id === id)?.title)
+                    .map((vid) => shows.find((e) => e.id === vid)?.title)
                     .filter(Boolean)
                     .join(", ");
+                  const interestTitles = detail
+                    ? [
+                        ...new Set(
+                          detail.interests.map((i) => {
+                            const t = app.artworks.find((a) => a.id === i.artworkId)
+                              ?.title;
+                            return t && !t.startsWith("aw-") ? t : t ?? "";
+                          }),
+                        ),
+                      ].filter(Boolean)
+                    : [];
                   return (
                     <tr
                       key={c.customerId}
@@ -223,12 +252,12 @@ export default function StudioCustomersPage() {
                           </div>
                         </div>
                       </td>
-                      <td>{firstEx || "—"}</td>
+                      <td>{firstEx}</td>
                       <td>{c.emails[0] || "—"}</td>
                       <td>{c.phones[0] || "—"}</td>
                       <td>{visitNames || "—"}</td>
                       <td>{c.visitCount ? `${c.visitCount}회` : "—"}</td>
-                      <td>—</td>
+                      <td>{interestTitles.join(", ") || "—"}</td>
                       <td>{c.hasInquiry ? "문의" : "—"}</td>
                       <td>
                         {c.consentNews == null

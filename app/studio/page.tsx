@@ -1,19 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
-import { usePathname } from "next/navigation";
+import { useMemo, useState } from "react";
 import { useApp } from "@/components/providers";
 import { Frame } from "@/components/ui";
 import { CustomerDrawer } from "@/components/studio/CustomerDrawer";
 import { InquiryDrawer } from "@/components/studio/InquiryDrawer";
 import { NewCustomerModal } from "@/components/studio/NewCustomerModal";
+import { useStudioExhibition } from "@/components/studio/StudioExhibitionContext";
 import { readExhibitionReportSource } from "@/lib/leaflet/exhibitionReportSource";
 import type { Inquiry } from "@/lib/leaflet/inquiry";
 import { canViewGalleryCustomers } from "@/lib/leaflet/reportAccess";
 import { canMutateStudioInquiry } from "@/lib/studioAccess";
-import { KEYS } from "@/lib/storage";
-import { resolveSelectedExhibitionId } from "@/lib/studio/nav";
 import {
   buildHomeKpis,
   buildPriorityInquiries,
@@ -32,7 +30,7 @@ import type { GalleryCustomerDetail } from "@/lib/leaflet/customersFromSource";
 
 export default function StudioRelationshipHomePage() {
   const app = useApp();
-  const pathname = usePathname();
+  const { selectedExhibitionId: selectedExId } = useStudioExhibition();
   const gallery = app.galleries.find((g) => g.id === app.myGalleryId);
   const shows = useMemo(
     () => app.exhibitions.filter((e) => e.galleryId === app.myGalleryId),
@@ -52,17 +50,10 @@ export default function StudioRelationshipHomePage() {
   const canRegister = !ended && allowed;
   const canMutate = canMutateStudioInquiry(app.role, gallery?.contractState);
 
-  const [selectedExId, setSelectedExId] = useState<string | null>(null);
   const [showNew, setShowNew] = useState(false);
   const [drawerCustomer, setDrawerCustomer] = useState<GalleryCustomerDetail | null>(null);
   const [drawerInquiry, setDrawerInquiry] = useState<Inquiry | null>(null);
   const [tick, setTick] = useState(0);
-
-  useEffect(() => {
-    if (!app.ready) return;
-    const stored = localStorage.getItem(KEYS.studioExhibitionId);
-    setSelectedExId(resolveSelectedExhibitionId(shows, stored, pathname));
-  }, [app.ready, shows, pathname, tick]);
 
   const cutoff =
     gallery?.contractState === "ended" ? gallery.contractEndAt : null;
@@ -342,7 +333,9 @@ export default function StudioRelationshipHomePage() {
                 <div>
                   <b>{row.title}</b>
                   {row.detail ? <p className="m-0 text-mute">{row.detail}</p> : null}
-                  <small className="text-mute">{row.time.slice(0, 10)}</small>
+                  <div className="text-mute" style={{ fontSize: 10, marginTop: 2 }}>
+                    {row.time.slice(0, 10)}
+                  </div>
                 </div>
               </div>
             ))

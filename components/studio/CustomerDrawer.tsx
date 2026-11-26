@@ -201,7 +201,7 @@ export function CustomerDrawer({
         <h3>동의 상태</h3>
         <div className="detail-grid">
           <div className="detail-box">
-            <small>문의 연락</small>
+            <small>문의 처리 목적의 동의</small>
             <b>
               {customer.consentContact == null
                 ? "—"
@@ -211,7 +211,7 @@ export function CustomerDrawer({
             </b>
           </div>
           <div className="detail-box">
-            <small>전시 소식</small>
+            <small>마케팅 목적의 별도 동의</small>
             <b>
               {customer.consentNews == null
                 ? "—"

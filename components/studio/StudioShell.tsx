@@ -1,18 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { usePathname } from "next/navigation";
+import { useMemo } from "react";
 import { useApp } from "@/components/providers";
+import {
+  StudioExhibitionProvider,
+  useStudioExhibition,
+} from "@/components/studio/StudioExhibitionContext";
 import {
   STUDIO_NAV_GROUPS,
   STUDIO_NAV_UNCONTRACTED,
   crumbLabel,
-  resolveSelectedExhibitionId,
   visibleNavItems,
   type StudioNavItem,
 } from "@/lib/studio/nav";
-import { KEYS } from "@/lib/storage";
 import "@/app/studio/studio-shell.css";
 
 function NavLink({
@@ -34,10 +36,10 @@ function NavLink({
   );
 }
 
-export function StudioShell({ children }: { children: React.ReactNode }) {
+function StudioShellInner({ children }: { children: React.ReactNode }) {
   const app = useApp();
   const pathname = usePathname();
-  const router = useRouter();
+  const { selectedExhibitionId, setSelectedExhibitionId } = useStudioExhibition();
   const gallery = app.galleries.find((g) => g.id === app.myGalleryId);
   const shows = useMemo(
     () => app.exhibitions.filter((e) => e.galleryId === app.myGalleryId),
@@ -46,49 +48,6 @@ export function StudioShell({ children }: { children: React.ReactNode }) {
   const uncontracted =
     app.role === "gallery-uncontracted" || gallery?.contractState === "uncontracted";
   const ended = app.role === "gallery-ended" || gallery?.contractState === "ended";
-
-  const [storedExId, setStoredExId] = useState<string | null>(null);
-
-  useEffect(() => {
-    setStoredExId(localStorage.getItem(KEYS.studioExhibitionId));
-  }, []);
-
-  const selectedExhibitionId = useMemo(
-    () => resolveSelectedExhibitionId(shows, storedExId, pathname),
-    [shows, storedExId, pathname],
-  );
-
-  useEffect(() => {
-    if (!selectedExhibitionId) return;
-    if (storedExId === selectedExhibitionId) return;
-    localStorage.setItem(KEYS.studioExhibitionId, selectedExhibitionId);
-    setStoredExId(selectedExhibitionId);
-  }, [selectedExhibitionId, storedExId]);
-
-  function onSelectExhibition(id: string) {
-    localStorage.setItem(KEYS.studioExhibitionId, id);
-    setStoredExId(id);
-    if (pathname.startsWith("/studio/reports/")) {
-      router.push(`/studio/reports/${id}`);
-      return;
-    }
-    if (pathname.startsWith("/studio/interests/")) {
-      router.push(`/studio/interests/${id}`);
-      return;
-    }
-    if (pathname.startsWith("/studio/spaces/")) {
-      router.push(`/studio/spaces/${id}`);
-      return;
-    }
-    if (pathname.startsWith("/studio/insights/")) {
-      router.push(`/studio/insights/${id}`);
-      return;
-    }
-    if (/\/studio\/exhibitions\/[^/]+\/customers/.test(pathname)) {
-      router.push(`/studio/exhibitions/${id}/customers`);
-    }
-  }
-
   const initial = gallery?.initial || gallery?.name?.slice(0, 1) || "G";
 
   return (
@@ -160,7 +119,7 @@ export function StudioShell({ children }: { children: React.ReactNode }) {
                 className="studio-select"
                 aria-label="전시 선택"
                 value={selectedExhibitionId ?? ""}
-                onChange={(e) => onSelectExhibition(e.target.value)}
+                onChange={(e) => setSelectedExhibitionId(e.target.value)}
               >
                 {shows.map((ex) => (
                   <option key={ex.id} value={ex.id}>
@@ -174,5 +133,18 @@ export function StudioShell({ children }: { children: React.ReactNode }) {
         <div className="studio-content">{children}</div>
       </div>
     </div>
+  );
+}
+
+export function StudioShell({ children }: { children: React.ReactNode }) {
+  const app = useApp();
+  const shows = useMemo(
+    () => app.exhibitions.filter((e) => e.galleryId === app.myGalleryId),
+    [app.exhibitions, app.myGalleryId],
+  );
+  return (
+    <StudioExhibitionProvider shows={shows}>
+      <StudioShellInner>{children}</StudioShellInner>
+    </StudioExhibitionProvider>
   );
 }

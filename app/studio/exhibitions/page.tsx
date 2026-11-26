@@ -113,16 +113,40 @@ export default function StudioPage() {
             <tbody>
               {visible.map((row) => {
                 const e = row.exhibition;
+                const stateClass =
+                  row.state === "종료"
+                    ? "gray"
+                    : row.state === "준비 중" || row.state === "확인 대기"
+                      ? "amber"
+                      : "";
                 return (
-                  <tr key={e.id}>
+                  <tr key={e.id} className="ex-ops-row">
                     <td>
-                      <strong>{e.title}</strong>
-                      <div className="text-mute">{e.venue}</div>
+                      <div className="rank-row" style={{ border: 0, padding: 0, gap: 8 }}>
+                        {e.posterUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            className="ex-poster-thumb"
+                            src={e.posterUrl}
+                            alt=""
+                          />
+                        ) : (
+                          <div className="ex-poster-thumb" />
+                        )}
+                        <div>
+                          <b>{e.title}</b>
+                          <div className="text-mute" style={{ fontSize: 9 }}>
+                            {e.venue}
+                          </div>
+                        </div>
+                      </div>
                     </td>
                     <td>{formatPeriod(e.startDate, e.endDate)}</td>
-                    <td>{row.state}</td>
-                    <td>{row.artistCount}</td>
-                    <td>{row.artworkCount}</td>
+                    <td>
+                      <span className={`badge ${stateClass}`.trim()}>{row.state}</span>
+                    </td>
+                    <td>{row.artistCount}명</td>
+                    <td>{row.artworkCount}점</td>
                     <td>
                       {row.uniqueCheckIns == null
                         ? EMPTY_INESTIMABLE
@@ -130,11 +154,11 @@ export default function StudioPage() {
                     </td>
                     <td>{row.leafletCount}</td>
                     <td>
-                      <div className="flex flex-wrap gap-1">
+                      <div className="ex-ops-actions">
                         {contracted ? (
                           <Link
                             href={`/studio/exhibitions/${e.id}/review`}
-                            className="btn btn-secondary min-h-9 px-2"
+                            className="btn btn-secondary"
                           >
                             배치
                           </Link>
@@ -144,7 +168,7 @@ export default function StudioPage() {
                         e.status === "contracted" ? (
                           <Link
                             href={`/studio/exhibitions/${e.id}/theme-color`}
-                            className="btn btn-secondary min-h-9 px-2"
+                            className="btn btn-secondary"
                           >
                             테마 색
                           </Link>
@@ -154,7 +178,7 @@ export default function StudioPage() {
                         e.status === "contracted" ? (
                           <Link
                             href={`/studio/exhibitions/${e.id}/qr`}
-                            className="btn btn-secondary min-h-9 px-2"
+                            className="btn btn-secondary"
                           >
                             QR
                           </Link>
@@ -162,7 +186,7 @@ export default function StudioPage() {
                         {canReport ? (
                           <Link
                             href={`/studio/reports/${e.id}`}
-                            className="btn btn-secondary min-h-9 px-2"
+                            className="btn btn-secondary"
                           >
                             리포트
                           </Link>
@@ -170,7 +194,7 @@ export default function StudioPage() {
                         {canReport ? (
                           <Link
                             href={`/studio/exhibitions/${e.id}/customers`}
-                            className="btn btn-secondary min-h-9 px-2"
+                            className="btn btn-secondary"
                           >
                             고객
                           </Link>
