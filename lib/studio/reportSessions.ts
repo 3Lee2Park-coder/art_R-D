@@ -56,7 +56,7 @@ export function buildReportSessionRows(input: {
       kind: "identified",
       label: c.name?.trim() || "이름 없음",
       status: "연락처 확인",
-      leafletVisit: visits.map((v) => v.leafletId).join(", ") || "—",
+      leafletVisit: visits.length ? `${visits.length}회` : "—",
       interestTitles: [...new Set(interests)],
       similarTitles: [...new Set(similar)],
       inquiryCount: inquiries.length,
@@ -71,13 +71,16 @@ export function buildReportSessionRows(input: {
     usedLeafletIds.add(item.id);
     const leaf = source.leaflets.find((l) => l.id === item.id);
     const sim = leaf?.result?.similar?.artworkId;
+    const anonInterests = source.interests
+      .filter((w) => w.leafletId === item.id)
+      .map((w) => titleOf(artworks, w.artworkId, source.artworkTitles));
     rows.push({
       key: `anon-${item.id}`,
       kind: "anonymous",
       label: "익명",
       status: "익명 세션",
-      leafletVisit: item.id,
-      interestTitles: [],
+      leafletVisit: "1회",
+      interestTitles: [...new Set(anonInterests)],
       similarTitles: sim
         ? [titleOf(artworks, sim, source.artworkTitles)]
         : [],

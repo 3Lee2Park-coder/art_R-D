@@ -73,7 +73,6 @@ export function InquiryDrawer({
     <StudioDrawer open={open} onClose={onClose}>
       <div className="drawer-head">
         <div>
-          <span className="badge red">{inquiry.id}</span>
           <h2>작품 문의</h2>
           <p>
             {formatDate(inquiry.createdAt.slice(0, 10))} 접수
@@ -115,10 +114,7 @@ export function InquiryDrawer({
             {(customerName || inquiry.name || "?").slice(0, 1)}
           </div>
           <div>
-            <b>
-              {customerName || inquiry.name}
-              {customerId ? ` · ${customerId}` : ""}
-            </b>
+            <b>{customerName || inquiry.name}</b>
             <div className="text-mute" style={{ fontSize: 10 }}>
               {[customerEmail, customerPhone].filter(Boolean).join(" · ") ||
                 inquiry.contactValue}

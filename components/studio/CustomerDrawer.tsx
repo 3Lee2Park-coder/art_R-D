@@ -75,10 +75,9 @@ export function CustomerDrawer({
         <div>
           <span className="badge">연락처 확인</span>
           <h2>{customer.name?.trim() || "이름 없음"}</h2>
-          <p>
-            {customer.customerId}
-            {firstVisit ? ` · 첫 방문 ${formatDate(firstVisit.slice(0, 10))}` : ""}
-          </p>
+          {firstVisit ? (
+            <p>첫 방문 {formatDate(firstVisit.slice(0, 10))}</p>
+          ) : null}
         </div>
         <button type="button" className="drawer-close" onClick={onClose} aria-label="닫기">
           ✕
@@ -127,16 +126,17 @@ export function CustomerDrawer({
             const interests = customer.interests
               .filter((i) => i.exhibitionId === v.exhibitionId)
               .map((i) => titleOf(artworks, i.artworkId));
+            const date = v.recordedAt
+              ? formatDate(v.recordedAt.slice(0, 10))
+              : "—";
+            const showTitle =
+              v.exhibitionTitle?.trim() ||
+              exhibitions.find((e) => e.id === v.exhibitionId)?.title?.trim() ||
+              "";
             return (
               <div className="timeline-item" key={`${v.leafletId}-${v.recordedAt}`}>
                 <div>
-                  <b>{v.exhibitionTitle || exhibitionTitle(v.exhibitionId)}</b>
-                  <p>
-                    {v.recordedAt
-                      ? formatDate(v.recordedAt.slice(0, 10))
-                      : "—"}{" "}
-                    · {v.leafletId}
-                  </p>
+                  <b>{showTitle ? `${date} · ${showTitle}` : date}</b>
                   <small>
                     관심: {interests.length ? interests.join(", ") : "없음"}
                   </small>
@@ -231,11 +231,10 @@ export function CustomerDrawer({
           customer.inquiries.map((q) => (
             <div className="timeline-item" key={q.id}>
               <div>
-                <b>{q.id}</b>
-                <p>
+                <b>
                   {q.createdAt ? formatDate(q.createdAt.slice(0, 10)) : "—"} ·{" "}
                   {exhibitionTitle(q.exhibitionId)}
-                </p>
+                </b>
               </div>
             </div>
           ))

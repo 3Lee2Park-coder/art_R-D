@@ -187,10 +187,7 @@ export default function StudioInquiriesPage() {
                       onClick={() => setDrawerInquiry(q)}
                     >
                       <td>
-                        <b>{q.id}</b>
-                        <div className="text-mute" style={{ fontSize: 9 }}>
-                          {formatDate(q.createdAt.slice(0, 10))}
-                        </div>
+                        <b>{formatDate(q.createdAt.slice(0, 10))}</b>
                       </td>
                       <td>
                         <b>{q.name || "이름 없음"}</b>

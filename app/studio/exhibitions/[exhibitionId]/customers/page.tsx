@@ -256,9 +256,6 @@ export default function ExhibitionCustomersPage() {
                           </div>
                           <div>
                             <b>{c.name?.trim() || "이름 없음"}</b>
-                            <div className="text-mute" style={{ fontSize: 9 }}>
-                              {c.customerId}
-                            </div>
                           </div>
                         </div>
                       </td>

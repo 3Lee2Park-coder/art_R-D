@@ -142,7 +142,7 @@ export default function StudioCustomerDetailPage() {
             {detail.inquiries.map((inq) => (
               <li key={inq.id} className="text-[15px]">
                 <Link href={`/studio/inquiries/${inq.id}`} className="link">
-                  {inq.createdAt ? formatDate(inq.createdAt.slice(0, 10)) : inq.id}
+                  {inq.createdAt ? formatDate(inq.createdAt.slice(0, 10)) : "—"}
                 </Link>
               </li>
             ))}
