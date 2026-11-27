@@ -157,6 +157,29 @@ describe("events and leaflet merge", () => {
     expect(result.inquiry.leafletId).toBe("demo-bright-explorer");
     expect(result.inquiry.inquiredArtworkIds).toEqual(["aw-e01"]);
     expect(result.inquiry.interestArtworkIds).toEqual(["aw-e01"]);
+    expect(result.inquiry.locale).toBeUndefined();
+    expect(result.inquiry.message).toBe("가격 문의");
+
+    const en = submitInquiry({
+      form: {
+        name: "Alex",
+        contactMethod: "email",
+        contactValue: "a@b.c",
+        message: "Price please",
+        consentContact: true,
+        consentNews: false,
+      },
+      leafletId: "demo-bright-explorer",
+      exhibitionId: "ex-edge",
+      inquiredArtworkIds: ["aw-e01"],
+      role: "visitor-guest",
+      locale: "en",
+    });
+    expect(en.ok).toBe(true);
+    if (en.ok) {
+      expect(en.inquiry.locale).toBe("en");
+      expect(en.inquiry.message).toBe("Price please");
+    }
     expect(result.inquiry.consentContact).toBe(true);
     expect(result.inquiry.consentNews).toBe(true);
     expect(result.inquiry.createdAt).toBeTruthy();
@@ -168,7 +191,7 @@ describe("events and leaflet merge", () => {
     expect(events.some((e) => e.type === "interest_add")).toBe(true);
     expect(events.some((e) => e.type === "inquiry_submit")).toBe(true);
     expect(events.some((e) => e.type === "identity_merge")).toBe(true);
-    expect(listInquiries("demo-bright-explorer")).toHaveLength(1);
+    expect(listInquiries("demo-bright-explorer")).toHaveLength(2);
   });
 
   it("익명 관심 후 회원 병합 시 identity_merge와 member 유형", () => {

@@ -15,7 +15,7 @@ describe("V-09 꾸미기 UI 계약", () => {
   });
 
   it("꾸미기 필과 DecorateSheet를 쓴다", () => {
-    expect(cards).toContain("꾸미기");
+    expect(cards).toContain('t(locale, "decorate")');
     expect(cards).toContain("data-decorate-pill");
     expect(cards).toContain("DecorateSheet");
   });

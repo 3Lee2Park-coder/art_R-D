@@ -1,7 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useTranslatedText } from "@/components/leaflet/useTranslatedText";
+import { readSessionLocale } from "@/lib/i18n/leafletLocale";
+import type { LeafletLocale } from "@/lib/i18n/locale";
 import { EMOTIONS, type EmotionId } from "@/lib/leaflet/emotions";
+import { emotionLabel, t } from "@/lib/leaflet/i18n/messages";
 import type { Artist, Artwork } from "@/lib/types";
 
 export type RecordSheetMode = "camera" | "map";
@@ -44,7 +48,13 @@ export function RecordSheet({
   const [selectedEmotionId, setSelectedEmotionId] = useState<EmotionId | null>(
     (initialEmotionId as EmotionId | null) ?? null,
   );
+  const [locale, setLocale] = useState<LeafletLocale>("ko");
   const startY = useRef<number | null>(null);
+  const translatedDescription = useTranslatedText(artwork?.description, locale);
+
+  useEffect(() => {
+    setLocale(readSessionLocale());
+  }, [open]);
 
   useEffect(() => {
     if (open) {
@@ -62,7 +72,6 @@ export function RecordSheet({
       onSelectEmotion(emotionId, true);
       return;
     }
-    // 접힌 상태: 선택 스타일을 한 프레임 보여 준 뒤 저장·닫기
     requestAnimationFrame(() => {
       onSelectEmotion(emotionId, false);
     });
@@ -114,7 +123,7 @@ export function RecordSheet({
                 className="link-accent mt-2 bg-transparent p-0 text-[13px]"
                 onClick={() => setPicker((v) => !v)}
               >
-                다른 작품이에요
+                {t(locale, "otherArtwork")}
               </button>
             ) : null}
           </div>
@@ -140,10 +149,11 @@ export function RecordSheet({
           </ul>
         ) : null}
 
-        <p className="mt-5 mb-3 text-[15px] font-medium">어떤 느낌이었나요?</p>
+        <p className="mt-5 mb-3 text-[15px] font-medium">{t(locale, "howDidItFeel")}</p>
         <div className="grid grid-cols-5 gap-2" data-emotion-grid>
           {EMOTIONS.map((em) => {
             const pressed = selectedEmotionId === em.id;
+            const label = emotionLabel(locale, em.id);
             return (
               <button
                 key={em.id}
@@ -156,17 +166,17 @@ export function RecordSheet({
                   color: "#F5F2EA",
                 }}
                 onClick={() => finishEmotion(em.id)}
-                aria-label={em.nameKo}
+                aria-label={label}
                 aria-pressed={pressed}
                 data-emotion-id={em.id}
                 data-selected={pressed ? "true" : "false"}
               >
-                {em.nameKo}
+                {label}
               </button>
             );
           })}
         </div>
-        <p className="mt-2 text-center text-[12px] text-mute-on-dark">하나만 눌러 주세요</p>
+        <p className="mt-2 text-center text-[12px] text-mute-on-dark">{t(locale, "pickOne")}</p>
 
         {!expanded ? (
           <button
@@ -174,14 +184,16 @@ export function RecordSheet({
             className="link mt-4 bg-transparent p-0 text-[13px] text-mute-on-dark"
             onClick={() => setExpanded(true)}
           >
-            위로 올려 작품 설명 보기
+            {t(locale, "pullForDescription")}
           </button>
         ) : (
           <div className="mt-4 min-h-0 flex-1 overflow-y-auto">
             {artwork.description ? (
-              <p className="m-0 text-[14px] leading-relaxed text-mute-on-dark">{artwork.description}</p>
+              <p className="m-0 text-[14px] leading-relaxed text-mute-on-dark">
+                {translatedDescription}
+              </p>
             ) : (
-              <p className="m-0 text-[14px] text-mute-on-dark">설명이 없습니다.</p>
+              <p className="m-0 text-[14px] text-mute-on-dark">{t(locale, "noDescription")}</p>
             )}
             {footer ? <div className="mt-4 flex flex-col gap-2">{footer}</div> : null}
             {onContinue ? (
@@ -194,7 +206,7 @@ export function RecordSheet({
                 }
                 onClick={onContinue}
               >
-                {continueLabel ?? "계속 촬영하기"}
+                {continueLabel ?? t(locale, "continueCapture")}
               </button>
             ) : null}
           </div>

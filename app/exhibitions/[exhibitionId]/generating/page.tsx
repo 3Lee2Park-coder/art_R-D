@@ -13,6 +13,7 @@ import {
   LeafletBlockedError,
 } from "@/lib/leaflet/createVisitLeaflet";
 import { themeColorNameForExhibition } from "@/lib/leaflet/exhibitionTheme";
+import { readSessionLocale } from "@/lib/i18n/leafletLocale";
 import { oneParam, todayISO } from "@/lib/format";
 import { SESSION } from "@/lib/storage";
 import { newVisitId } from "@/lib/leaflet/visitSession";
@@ -82,6 +83,7 @@ export default function GeneratingPage() {
         themeColor: themeColorNameForExhibition(id, exhibition?.themeColorName),
         visitDate: todayISO(),
         history: [],
+        locale: readSessionLocale(),
       });
       current.upsertLeaflet(leaflet);
       current.clearCapture();

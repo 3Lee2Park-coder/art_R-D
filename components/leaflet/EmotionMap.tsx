@@ -1,7 +1,9 @@
 "use client";
 
-import { EMOTIONS, type EmotionId } from "@/lib/leaflet/emotions";
+import { useLeafletLocale } from "@/components/leaflet/LeafletLocaleContext";
 import type { LeafletTheme } from "@/components/leaflet/theme";
+import { EMOTIONS, type EmotionId } from "@/lib/leaflet/emotions";
+import { emotionLabel } from "@/lib/leaflet/i18n/messages";
 
 /** 15감성 원형 지도 — 가운데에서 뻗는 뾰족한 꽃잎 (LEAFLET_CARDS 카드 3) */
 export function EmotionMap({
@@ -11,6 +13,7 @@ export function EmotionMap({
   counts: Record<EmotionId, number>;
   theme: LeafletTheme;
 }) {
+  const locale = useLeafletLocale();
   const max = Math.max(1, ...EMOTIONS.map((e) => counts[e.id] ?? 0));
   const cx = 150;
   const cy = 150;
@@ -51,7 +54,7 @@ export function EmotionMap({
               fontWeight={selected ? 600 : 400}
               opacity={selected ? 1 : 0.75}
             >
-              {emotion.nameKo}
+              {emotionLabel(locale, emotion.id)}
             </text>
           </g>
         );

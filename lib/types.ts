@@ -1,3 +1,4 @@
+import type { LeafletLocale } from "@/lib/i18n/locale";
 import type { LeafletResult } from "@/lib/leaflet/buildLeafletResult";
 import type { VisitRecord } from "@/lib/leaflet/dwell";
 
@@ -130,6 +131,8 @@ export type Leaflet = {
   /** 65색 이름 (LEAFLET_SPEC 7-3) */
   themeColor?: string;
   myPhotoUrl?: string;
+  /** 관람 UI·콘텐츠 로케일. 번역문 본문은 저장하지 않는다 [5p] */
+  locale?: LeafletLocale;
 };
 
 export type Report = {

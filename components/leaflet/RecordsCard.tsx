@@ -1,12 +1,15 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
+import { ArtworkPeekSheet } from "@/components/leaflet/ArtworkPeekSheet";
 import { InquirySheet } from "@/components/leaflet/InquirySheet";
+import { useLeafletLocale } from "@/components/leaflet/LeafletLocaleContext";
 import { leafletPillStyle, type LeafletTheme } from "@/components/leaflet/theme";
 import { useApp } from "@/components/providers";
 import type { LeafletResult } from "@/lib/leaflet/buildLeafletResult";
 import type { VisitRecord } from "@/lib/leaflet/dwell";
 import { EMOTION_BY_ID, type EmotionId } from "@/lib/leaflet/emotions";
+import { emotionLabel, t } from "@/lib/leaflet/i18n/messages";
 import { recordInquiryOpen } from "@/lib/leaflet/inquiry";
 import { hasInterestInWorks } from "@/lib/leaflet/interest";
 import type { Artist, Artwork } from "@/lib/types";
@@ -31,9 +34,11 @@ export function RecordsCard({
   exhibitionId: string;
 }) {
   const app = useApp();
+  const locale = useLeafletLocale();
   const items = records.length > 0 ? records : [];
   const [index, setIndex] = useState(0);
   const [inquiryOpen, setInquiryOpen] = useState(false);
+  const [peekOpen, setPeekOpen] = useState(false);
   const trackRef = useRef<HTMLDivElement>(null);
   const current = items[Math.min(index, Math.max(0, items.length - 1))];
   const currentArtworkId = current?.artworkId;
@@ -47,6 +52,13 @@ export function RecordsCard({
     for (const a of artworks) map[a.id] = a.title;
     return map;
   }, [artworks]);
+
+  const peekArtwork = currentArtworkId
+    ? artworks.find((a) => a.id === currentArtworkId)
+    : undefined;
+  const peekArtist = peekArtwork
+    ? artists.find((a) => a.id === peekArtwork.artistId)
+    : undefined;
 
   const go = (i: number) => {
     const next = Math.max(0, Math.min(items.length - 1, i));
@@ -74,6 +86,7 @@ export function RecordsCard({
       artworkId: currentArtworkId,
       role: app.role,
     });
+    setPeekOpen(false);
     setInquiryOpen(true);
   }
 
@@ -84,10 +97,10 @@ export function RecordsCard({
           className="m-0 font-semibold"
           style={{ color: theme.text, fontSize: "clamp(1rem, 2.8svh, 1.375rem)" }}
         >
-          나의 기록
+          {t(locale, "myRecords")}
         </h2>
         <span style={{ color: theme.aux, fontSize: "clamp(0.75rem, 1.8svh, 0.8125rem)" }}>
-          기록 {result.stats.records}점
+          {t(locale, "recordsCount", { n: result.stats.records })}
         </span>
       </div>
 
@@ -112,9 +125,15 @@ export function RecordsCard({
                   ? EMOTION_BY_ID[rec.emotionId as EmotionId]
                   : null;
               return (
-                <div
+                <button
                   key={`${rec.artworkId}-${rec.atSec}-${i}`}
-                  className="flex h-full min-h-0 w-[82%] shrink-0 snap-start flex-col"
+                  type="button"
+                  className="flex h-full min-h-0 w-[82%] shrink-0 snap-start flex-col bg-transparent p-0 text-left"
+                  onClick={() => {
+                    setIndex(i);
+                    setPeekOpen(true);
+                  }}
+                  aria-label={aw?.title ?? rec.artworkId}
                 >
                   <div
                     className="flex min-h-0 items-center justify-center overflow-hidden"
@@ -162,11 +181,11 @@ export function RecordsCard({
                             : undefined,
                         }}
                       >
-                        {em.nameKo}
+                        {emotionLabel(locale, em.id)}
                       </span>
                     ) : null}
                   </div>
-                </div>
+                </button>
               );
             })}
           </div>
@@ -225,7 +244,7 @@ export function RecordsCard({
         </>
       ) : (
         <p className="m-0" style={{ color: theme.aux, fontSize: "clamp(0.8125rem, 2svh, 0.875rem)" }}>
-          기록이 없습니다.
+          {t(locale, "noRecords")}
         </p>
       )}
 
@@ -240,8 +259,7 @@ export function RecordsCard({
             }}
             onClick={onToggleInterest}
           >
-            {/* [가안] 이미 관심이면 "관심 해제" */}
-            {interested ? "관심 해제" : "관심 작품"}
+            {interested ? t(locale, "interestRemove") : t(locale, "interestAdd")}
           </button>
           <button
             type="button"
@@ -252,10 +270,24 @@ export function RecordsCard({
             }}
             onClick={onOpenInquiry}
           >
-            작품 문의
+            {t(locale, "inquireShort")}
           </button>
         </div>
       ) : null}
+
+      <ArtworkPeekSheet
+        open={peekOpen && Boolean(peekArtwork)}
+        onClose={() => setPeekOpen(false)}
+        title={peekArtwork?.title ?? currentArtworkId ?? ""}
+        artistName={peekArtist?.name}
+        imageUrl={peekArtwork?.imageUrl}
+        description={peekArtwork?.description}
+        actions={
+          <button type="button" className="btn btn-accent w-full" onClick={onOpenInquiry}>
+            {t(locale, "inquire")}
+          </button>
+        }
+      />
 
       <InquirySheet
         open={inquiryOpen}

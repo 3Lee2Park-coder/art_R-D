@@ -1,21 +1,32 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useLeafletLocale } from "@/components/leaflet/LeafletLocaleContext";
 import { leafletPillStyle, type LeafletTheme } from "@/components/leaflet/theme";
+import type { LeafletLocale } from "@/lib/i18n/locale";
 import {
   submitInquiry,
+  validateInquiryForm,
   type ContactMethod,
   type InquiryFormInput,
 } from "@/lib/leaflet/inquiry";
+import { t, type UiKey } from "@/lib/leaflet/i18n/messages";
 import { interestIdsFromWorks } from "@/lib/leaflet/interest";
 import { useApp } from "@/components/providers";
 import type { Role } from "@/lib/types";
 
-const ERR_NAME = "이름을 입력해 주세요.";
-const ERR_METHOD = "연락 수단을 골라 주세요.";
-const ERR_EMAIL = "이메일을 입력해 주세요.";
-const ERR_PHONE = "연락처를 입력해 주세요.";
-const ERR_CONSENT = "문의 답변을 위한 연락에 동의해 주세요.";
+const ERR_TO_KEY: Record<string, UiKey> = {
+  "이름을 입력해 주세요.": "errName",
+  "연락 수단을 골라 주세요.": "errMethod",
+  "이메일을 입력해 주세요.": "errEmail",
+  "연락처를 입력해 주세요.": "errPhone",
+  "문의 답변을 위한 연락에 동의해 주세요.": "errConsent",
+};
+
+function localizeError(locale: LeafletLocale, message: string) {
+  const key = ERR_TO_KEY[message];
+  return key ? t(locale, key) : message;
+}
 
 export function InquirySheet({
   open,
@@ -37,6 +48,7 @@ export function InquirySheet({
   role: Role;
 }) {
   const app = useApp();
+  const locale = useLeafletLocale();
   const [name, setName] = useState("");
   const [contactMethod, setContactMethod] = useState<ContactMethod | null>(null);
   const [contactValue, setContactValue] = useState("");
@@ -51,8 +63,12 @@ export function InquirySheet({
     [open, leafletId, app.interestWorks],
   );
 
-  function clearError(...messages: string[]) {
-    setError((prev) => (prev && messages.includes(prev) ? null : prev));
+  function clearError(...koMessages: string[]) {
+    setError((prev) => {
+      if (!prev) return prev;
+      const localized = koMessages.map((m) => localizeError(locale, m));
+      return localized.includes(prev) ? null : prev;
+    });
   }
 
   if (!open) return null;
@@ -78,15 +94,21 @@ export function InquirySheet({
       consentContact,
       consentNews,
     };
+    const clientError = validateInquiryForm(form);
+    if (clientError) {
+      setError(localizeError(locale, clientError));
+      return;
+    }
     const result = submitInquiry({
       form,
       leafletId,
       exhibitionId,
       inquiredArtworkIds,
       role,
+      locale,
     });
     if (!result.ok) {
-      setError(result.error);
+      setError(localizeError(locale, result.error));
       return;
     }
     setError(null);
@@ -109,7 +131,7 @@ export function InquirySheet({
       style={{ background: "rgba(0,0,0,0.45)" }}
       role="dialog"
       aria-modal="true"
-      aria-label="작품 문의"
+      aria-label={t(locale, "inquiryTitle")}
     >
       <div
         className="flex max-h-[90svh] w-full max-w-[480px] flex-col overflow-hidden rounded-t-2xl sm:rounded-2xl"
@@ -118,29 +140,29 @@ export function InquirySheet({
         <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 py-5">
           {done ? (
             <>
-              {/* [가안] 성공 문구 */}
-              <p className="m-0 text-[16px] font-medium">문의가 접수되었습니다.</p>
+              <p className="m-0 text-[16px] font-medium">{t(locale, "inquiryDone")}</p>
               <button
                 type="button"
                 className="inline-flex h-11 w-full items-center justify-center text-[15px] font-semibold"
                 style={leafletPillStyle(theme, "primary")}
                 onClick={resetAndClose}
               >
-                {/* [가안] */}
-                확인
+                {t(locale, "inquiryConfirm")}
               </button>
             </>
           ) : (
             <>
-              <h2 className="m-0 text-[18px] font-semibold">작품 문의</h2>
+              <h2 className="m-0 text-[18px] font-semibold">{t(locale, "inquiryTitle")}</h2>
 
               <label className="flex flex-col gap-1.5 text-[13px]">
-                이름
+                {t(locale, "inquiryName")}
                 <input
                   value={name}
                   onChange={(e) => {
                     setName(e.target.value);
-                    if (e.target.value.trim()) clearError(ERR_NAME);
+                    if (e.target.value.trim()) {
+                      clearError("이름을 입력해 주세요.");
+                    }
                   }}
                   style={fieldStyle}
                   autoComplete="name"
@@ -148,14 +170,14 @@ export function InquirySheet({
               </label>
 
               <div className="flex flex-col gap-2">
-                <p className="m-0 text-[13px]">연락 수단</p>
+                <p className="m-0 text-[13px]">{t(locale, "inquiryContact")}</p>
                 <div className="flex gap-2">
                   {(
                     [
-                      ["email", "이메일"],
-                      ["phone", "연락처"],
+                      ["email", "inquiryEmail"],
+                      ["phone", "inquiryPhone"],
                     ] as const
-                  ).map(([value, label]) => (
+                  ).map(([value, key]) => (
                     <button
                       key={value}
                       type="button"
@@ -167,10 +189,10 @@ export function InquirySheet({
                       onClick={() => {
                         setContactMethod(value);
                         setContactValue("");
-                        clearError(ERR_METHOD);
+                        clearError("연락 수단을 골라 주세요.");
                       }}
                     >
-                      {label}
+                      {t(locale, key)}
                     </button>
                   ))}
                 </div>
@@ -179,18 +201,27 @@ export function InquirySheet({
                     value={contactValue}
                     onChange={(e) => {
                       setContactValue(e.target.value);
-                      if (e.target.value.trim()) clearError(ERR_EMAIL, ERR_PHONE);
+                      if (e.target.value.trim()) {
+                        clearError(
+                          "이메일을 입력해 주세요.",
+                          "연락처를 입력해 주세요.",
+                        );
+                      }
                     }}
                     style={fieldStyle}
                     type={contactMethod === "email" ? "email" : "tel"}
                     autoComplete={contactMethod === "email" ? "email" : "tel"}
-                    placeholder={contactMethod === "email" ? "이메일" : "연락처"}
+                    placeholder={
+                      contactMethod === "email"
+                        ? t(locale, "inquiryEmail")
+                        : t(locale, "inquiryPhone")
+                    }
                   />
                 ) : null}
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <p className="m-0 text-[13px]">문의 작품</p>
+                <p className="m-0 text-[13px]">{t(locale, "inquiryWorks")}</p>
                 <ul className="m-0 list-none p-0 text-[14px]">
                   {inquiredArtworkIds.map((id) => (
                     <li key={id}>{artworkTitles[id] ?? id}</li>
@@ -199,10 +230,10 @@ export function InquirySheet({
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <p className="m-0 text-[13px]">관심 작품</p>
+                <p className="m-0 text-[13px]">{t(locale, "inquiryInterests")}</p>
                 {interestIds.length === 0 ? (
                   <p className="m-0 text-[14px]" style={{ color: theme.aux }}>
-                    없음
+                    {t(locale, "inquiryNone")}
                   </p>
                 ) : (
                   <ul className="m-0 list-none p-0 text-[14px]">
@@ -214,7 +245,7 @@ export function InquirySheet({
               </div>
 
               <label className="flex flex-col gap-1.5 text-[13px]">
-                문의 내용
+                {t(locale, "inquiryMessage")}
                 <textarea
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
@@ -229,12 +260,13 @@ export function InquirySheet({
                   checked={consentContact}
                   onChange={(e) => {
                     setConsentContact(e.target.checked);
-                    if (e.target.checked) clearError(ERR_CONSENT);
+                    if (e.target.checked) {
+                      clearError("문의 답변을 위한 연락에 동의해 주세요.");
+                    }
                   }}
                   className="mt-0.5"
                 />
-                {/* [가안 문구] */}
-                <span>문의 답변을 위한 연락에 동의합니다</span>
+                <span>{t(locale, "inquiryConsentContact")}</span>
               </label>
               <label className="flex items-start gap-2 text-[13px]">
                 <input
@@ -243,8 +275,7 @@ export function InquirySheet({
                   onChange={(e) => setConsentNews(e.target.checked)}
                   className="mt-0.5"
                 />
-                {/* [가안 문구] */}
-                <span>전시 소식을 받겠습니다</span>
+                <span>{t(locale, "inquiryConsentNews")}</span>
               </label>
 
               {error ? (
@@ -260,8 +291,7 @@ export function InquirySheet({
                   style={leafletPillStyle(theme, "primary")}
                   onClick={send}
                 >
-                  {/* [가안] */}
-                  보내기
+                  {t(locale, "inquirySend")}
                 </button>
                 <button
                   type="button"
@@ -269,8 +299,7 @@ export function InquirySheet({
                   style={leafletPillStyle(theme, "secondary")}
                   onClick={resetAndClose}
                 >
-                  {/* [가안] */}
-                  닫기
+                  {t(locale, "inquiryClose")}
                 </button>
               </div>
             </>

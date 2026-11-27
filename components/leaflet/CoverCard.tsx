@@ -1,7 +1,9 @@
 "use client";
 
+import { useLeafletLocale } from "@/components/leaflet/LeafletLocaleContext";
 import type { LeafletResult } from "@/lib/leaflet/buildLeafletResult";
 import { formatDate } from "@/lib/format";
+import { oneLinerLabel, t, typeNameLabel } from "@/lib/leaflet/i18n/messages";
 import type { LeafletTheme } from "@/components/leaflet/theme";
 
 export function CoverCard({
@@ -24,6 +26,8 @@ export function CoverCard({
   imageUrl: string | null;
   dateEndPad?: boolean;
 }) {
+  const locale = useLeafletLocale();
+
   return (
     <div className="flex h-full min-h-0 flex-col gap-3 overflow-hidden">
       <div
@@ -62,13 +66,13 @@ export function CoverCard({
           className="m-0 font-bold leading-[1.15] tracking-[-0.01em]"
           style={{ color: theme.text, fontSize: "clamp(1.25rem, 3.6svh, 1.75rem)" }}
         >
-          {result.typeName}
+          {typeNameLabel(locale, result.typeName)}
         </h1>
         <p
           className="m-0 leading-snug"
           style={{ color: theme.text, fontSize: "clamp(0.8125rem, 2svh, 0.875rem)" }}
         >
-          {result.oneLiner}
+          {oneLinerLabel(locale, result.typeName)}
         </p>
         <hr className="m-0 border-0 border-t" style={{ borderColor: theme.border }} />
         <div className="flex flex-col gap-1">
@@ -90,7 +94,10 @@ export function CoverCard({
             className="m-0"
             style={{ color: theme.aux, fontSize: "clamp(0.75rem, 1.8svh, 0.8125rem)" }}
           >
-            기록 {result.stats.records}점 · {result.stats.minutes}분
+            {t(locale, "coverStats", {
+              n: result.stats.records,
+              m: result.stats.minutes,
+            })}
           </p>
           {artistLine ? (
             <p

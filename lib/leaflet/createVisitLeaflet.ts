@@ -19,6 +19,7 @@ import {
 } from "@/lib/leaflet/mockRecognition";
 import type { EmotionId } from "@/lib/leaflet/emotions";
 import { pickRepresentative } from "@/lib/leaflet/representative";
+import type { LeafletLocale } from "@/lib/i18n/locale";
 import type { Leaflet, LeafletPhoto } from "@/lib/types";
 
 export { LeafletBlockedError };
@@ -38,6 +39,7 @@ export function createVisitLeaflet(input: {
   history?: HistoryEntry[];
   myPhotoUrl?: string | null;
   comment?: string | null;
+  locale?: LeafletLocale;
 }): Leaflet {
   if (input.records.length === 0) {
     throw new LeafletBlockedError();
@@ -81,6 +83,7 @@ export function createVisitLeaflet(input: {
     result,
     myPhotoUrl: input.myPhotoUrl ?? undefined,
     comment: input.comment?.trim() || undefined,
+    locale: input.locale ?? "ko",
   };
 }
 

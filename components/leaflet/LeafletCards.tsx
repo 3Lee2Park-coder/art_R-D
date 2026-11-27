@@ -6,6 +6,7 @@ import { CoverCard } from "@/components/leaflet/CoverCard";
 import { DecorateSheet } from "@/components/leaflet/DecorateSheet";
 import { EmotionsCard } from "@/components/leaflet/EmotionsCard";
 import { ExhibitionEmotionsCard } from "@/components/leaflet/ExhibitionEmotionsCard";
+import { LeafletLocaleProvider, useLeafletLocale } from "@/components/leaflet/LeafletLocaleContext";
 import { NextCard } from "@/components/leaflet/NextCard";
 import { RecordsCard } from "@/components/leaflet/RecordsCard";
 import { resolveLeafletTheme } from "@/components/leaflet/theme";
@@ -14,6 +15,7 @@ import { useTitle } from "@/components/ui";
 import { COLOR_BY_NAME } from "@/lib/leaflet/colors";
 import { recomputeLeafletNotes } from "@/lib/leaflet/createVisitLeaflet";
 import { isDemoLeafletId } from "@/lib/leaflet/demoLeaflets";
+import { t } from "@/lib/leaflet/i18n/messages";
 import type { Leaflet } from "@/lib/types";
 
 const CARD_COUNT = 5;
@@ -23,7 +25,16 @@ function slotWidth(scroller: HTMLDivElement) {
 }
 
 export function LeafletCards({ leaflet, readOnly = false }: { leaflet: Leaflet; readOnly?: boolean }) {
+  return (
+    <LeafletLocaleProvider locale={leaflet.locale}>
+      <LeafletCardsInner leaflet={leaflet} readOnly={readOnly} />
+    </LeafletLocaleProvider>
+  );
+}
+
+function LeafletCardsInner({ leaflet, readOnly = false }: { leaflet: Leaflet; readOnly?: boolean }) {
   const app = useApp();
+  const locale = useLeafletLocale();
   const search = useSearchParams();
   const result = leaflet.result;
   const scrollerRef = useRef<HTMLDivElement>(null);
@@ -130,7 +141,7 @@ export function LeafletCards({ leaflet, readOnly = false }: { leaflet: Leaflet; 
   if (!result) {
     return (
       <div className="px-6 py-10" style={{ background: theme.bg, color: theme.text }}>
-        <p>리플릿 결과가 없습니다.</p>
+        <p>{t(locale, "noLeafletResult")}</p>
       </div>
     );
   }
@@ -164,6 +175,8 @@ export function LeafletCards({ leaflet, readOnly = false }: { leaflet: Leaflet; 
       theme={theme}
       similarArtwork={similarArtwork}
       similarArtist={similarArtist}
+      leafletId={leaflet.id}
+      exhibitionId={leaflet.exhibitionId ?? ""}
     />,
     <ExhibitionEmotionsCard
       key="exhibition"
@@ -233,7 +246,7 @@ export function LeafletCards({ leaflet, readOnly = false }: { leaflet: Leaflet; 
                   }}
                   onClick={() => setDecorateOpen(true)}
                 >
-                  꾸미기
+                  {t(locale, "decorate")}
                 </button>
               ) : null}
               <div

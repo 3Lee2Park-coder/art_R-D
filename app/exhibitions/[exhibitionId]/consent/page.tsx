@@ -1,11 +1,15 @@
 "use client";
 
 import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
 import { useScenario } from "@/components/leaflet/useScenario";
 import { useApp } from "@/components/providers";
 import { useTitle } from "@/components/ui";
 import { useVisitGate } from "@/components/visit-gate";
 import { oneParam } from "@/lib/format";
+import { readSessionLocale } from "@/lib/i18n/leafletLocale";
+import type { LeafletLocale } from "@/lib/i18n/locale";
+import { t } from "@/lib/leaflet/i18n/messages";
 
 export default function ConsentPage() {
   const id = oneParam(useParams<{ exhibitionId: string }>().exhibitionId);
@@ -14,15 +18,20 @@ export default function ConsentPage() {
   const suffix = qs ? `?${qs}` : "?from=qr";
   const router = useRouter();
   const app = useApp();
+  const [locale, setLocale] = useState<LeafletLocale>("ko");
   useVisitGate(id);
   useScenario();
-  useTitle("관람 기록 안내");
+  useTitle(t(locale, "consentTitle"));
+
+  useEffect(() => {
+    setLocale(readSessionLocale());
+  }, []);
 
   return (
     <div className="mx-auto flex min-h-[70vh] w-full max-w-[480px] items-center px-4 py-10">
       <section className="w-full rounded-2xl bg-surface-dark p-6">
-        <h1 className="text-[28px] font-semibold">관람 기록 안내</h1>
-        <p className="mt-4 text-mute-on-dark">촬영한 사진과 관람 순서는 리플릿을 만드는 데 쓰입니다. 동의하면 이어서 촬영할 수 있고, 거부하면 전시 소개로 돌아갑니다.</p>
+        <h1 className="text-[28px] font-semibold">{t(locale, "consentTitle")}</h1>
+        <p className="mt-4 text-mute-on-dark">{t(locale, "consentLead")}</p>
         <div className="mt-8 flex flex-col gap-3">
           <button
             type="button"
@@ -38,7 +47,7 @@ export default function ConsentPage() {
               );
             }}
           >
-            동의
+            {t(locale, "agree")}
           </button>
           <button
             type="button"
@@ -48,7 +57,7 @@ export default function ConsentPage() {
               router.push(`/exhibitions/${id}`);
             }}
           >
-            거부
+            {t(locale, "decline")}
           </button>
         </div>
       </section>

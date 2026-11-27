@@ -19,6 +19,17 @@ describe("createVisitLeaflet", () => {
     expect(leaflet.result?.ruleVersion).toBe("v1-2026-11-20");
     expect(leaflet.id).toBe("visit-test-a");
     expect(leaflet.themeColor).toBe("Persian Indigo");
+    expect(leaflet.locale).toBe("ko");
+    expect(
+      createVisitLeaflet({
+        visitId: "visit-test-en",
+        exhibitionId: "ex-edge",
+        records: visit.records,
+        scenarioId: "wonder-immersive",
+        visitDate: "2026-11-20",
+        locale: "en",
+      }).locale,
+    ).toBe("en");
   });
 
   it("시나리오 B·C·D 유형명", () => {

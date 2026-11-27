@@ -18,6 +18,7 @@ import {
   visitorKeyForLeaflet,
   type VisitorIdentityKind,
 } from "@/lib/leaflet/visitorIdentity";
+import type { LeafletLocale } from "@/lib/i18n/locale";
 import { getStudioFixtures } from "@/lib/mock/studioFixtures";
 import type { Role } from "@/lib/types";
 
@@ -39,6 +40,8 @@ export type Inquiry = {
   identityKind: VisitorIdentityKind;
   status: InquiryStatus;
   saleResult: SaleResult;
+  /** 문의 작성 시 선택 언어. 본문은 원문 유지 [5p] */
+  locale?: LeafletLocale;
 };
 
 export type InquiryFormInput = {
@@ -96,6 +99,7 @@ export function submitInquiry(input: {
   exhibitionId: string;
   inquiredArtworkIds: string[];
   role: Role;
+  locale?: LeafletLocale;
 }): { ok: true; inquiry: Inquiry } | { ok: false; error: string } {
   const error = validateInquiryForm(input.form);
   if (error) return { ok: false, error };
@@ -121,6 +125,7 @@ export function submitInquiry(input: {
     identityKind: nextKind,
     status: "신규",
     saleResult: null,
+    locale: input.locale && input.locale !== "ko" ? input.locale : undefined,
   };
 
   if (typeof localStorage !== "undefined") {

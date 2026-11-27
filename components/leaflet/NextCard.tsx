@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { ArtworkPeekSheet } from "@/components/leaflet/ArtworkPeekSheet";
 import { InquirySheet } from "@/components/leaflet/InquirySheet";
+import { useLeafletLocale } from "@/components/leaflet/LeafletLocaleContext";
 import { NewsSubscribeSheet } from "@/components/leaflet/NewsSubscribeSheet";
 import { leafletPillStyle, type LeafletTheme } from "@/components/leaflet/theme";
 import { useApp } from "@/components/providers";
@@ -10,7 +12,8 @@ import { MockRegion } from "@/components/ui";
 import { mockDbWork } from "@/lib/leaflet/demoLeaflets";
 import type { LeafletResult } from "@/lib/leaflet/buildLeafletResult";
 import { COLOR_BY_NAME } from "@/lib/leaflet/colors";
-import { EMOTION_BY_ID, emotionNameKo, type EmotionId } from "@/lib/leaflet/emotions";
+import { EMOTION_BY_ID, type EmotionId } from "@/lib/leaflet/emotions";
+import { emotionLabel, t } from "@/lib/leaflet/i18n/messages";
 import { formatPeriod } from "@/lib/format";
 import {
   hasNewsSubscribe,
@@ -43,9 +46,12 @@ export function NextCard({
   artworkTitles?: Record<string, string>;
 }) {
   const app = useApp();
+  const locale = useLeafletLocale();
   const [tick, setTick] = useState(0);
   const [newsOpen, setNewsOpen] = useState(false);
   const [inquiryOpen, setInquiryOpen] = useState(false);
+  const [peekInquiryId, setPeekInquiryId] = useState<string | null>(null);
+  const [peekId, setPeekId] = useState<string | null>(null);
 
   const interestIds = useMemo(
     () => interestIdsFromWorks(app.interestWorks, leafletId),
@@ -59,18 +65,34 @@ export function NextCard({
       : false;
   }, [tick, leafletId, nextExhibition]);
 
-  const recs = result.dbRecommendationIds
-    .slice(0, 2)
-    .map((id) => mockDbWork(id))
-    .filter(Boolean);
+  const recs = useMemo(() => {
+    return result.dbRecommendationIds
+      .slice(0, 2)
+      .map((id) => {
+        const work = mockDbWork(id);
+        if (!work) return null;
+        const matched = work.imageUrl
+          ? app.artworks.find((a) => a.imageUrl === work.imageUrl)
+          : undefined;
+        return {
+          ...work,
+          detailId: matched?.id ?? work.id,
+          description: matched?.description ?? null,
+        };
+      })
+      .filter((w): w is NonNullable<typeof w> => Boolean(w));
+  }, [result.dbRecommendationIds, app.artworks]);
+
+  const peekWork = peekId ? recs.find((w) => w.id === peekId) : null;
 
   const titles = useMemo(() => {
     const map = { ...artworkTitles };
     for (const id of interestIds) {
       if (!map[id]) map[id] = id;
     }
+    if (peekWork) map[peekWork.detailId] = peekWork.title;
     return map;
-  }, [artworkTitles, interestIds]);
+  }, [artworkTitles, interestIds, peekWork]);
 
   function openInterestInquiry() {
     recordInquiryOpen({
@@ -81,17 +103,29 @@ export function NextCard({
     setInquiryOpen(true);
   }
 
+  function openPeekInquiry() {
+    if (!peekWork) return;
+    const artworkId = peekWork.detailId;
+    recordInquiryOpen({
+      leafletId,
+      exhibitionId,
+      artworkId,
+      role: app.role,
+    });
+    setPeekId(null);
+    setPeekInquiryId(artworkId);
+  }
+
   return (
     <div className="flex h-full min-h-0 flex-col gap-3">
       <h2
         className="m-0 shrink-0 font-semibold"
         style={{ color: theme.text, fontSize: "clamp(1rem, 2.8svh, 1.375rem)" }}
       >
-        다음 감상
+        {t(locale, "nextViewing")}
       </h2>
 
       <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-auto">
-        {/* [가안 배치] 다음 전시 정보 옆·아래에 소식 받기 */}
         {nextExhibition ? (
           <div className="flex shrink-0 flex-col gap-2">
             <div className="flex gap-3">
@@ -141,8 +175,7 @@ export function NextCard({
               }}
               onClick={() => setNewsOpen(true)}
             >
-              {/* [가안] 이미 동의하면 "소식 받는 중" */}
-              {newsOn ? "소식 받는 중" : "다음 전시 소식 받기"}
+              {newsOn ? t(locale, "newsOn") : t(locale, "newsReceive")}
             </button>
           </div>
         ) : null}
@@ -157,7 +190,7 @@ export function NextCard({
             }}
             onClick={openInterestInquiry}
           >
-            관심 작품 문의하기
+            {t(locale, "interestInquire")}
           </button>
         ) : null}
 
@@ -167,24 +200,30 @@ export function NextCard({
               className="m-0 font-semibold"
               style={{ color: theme.text, fontSize: "clamp(0.8125rem, 2svh, 0.875rem)" }}
             >
-              추천 작품
+              {t(locale, "recommended")}
             </h3>
-            <ul className="m-0 flex list-none flex-col gap-2 p-0">
-              {recs.map((work) =>
-                work ? (
-                  <li key={work.id} className="flex gap-3">
+            <ul className="m-0 grid list-none grid-cols-2 gap-3 p-0">
+              {recs.map((work) => (
+                <li key={work.id}>
+                  <button
+                    type="button"
+                    className="flex w-full flex-col gap-2 bg-transparent p-0 text-left"
+                    onClick={() => setPeekId(work.id)}
+                    aria-label={work.title}
+                  >
                     <div
-                      className="flex size-[clamp(2.5rem,7svh,3rem)] shrink-0 items-center justify-center overflow-hidden"
+                      className="flex aspect-[3/4] w-full items-center justify-center overflow-hidden"
                       style={{
                         background: `${theme.text}10`,
                         border: `1px solid ${theme.border}`,
+                        minHeight: "clamp(7rem, 20svh, 11rem)",
                       }}
                     >
                       {work.imageUrl ? (
                         <img
                           src={work.imageUrl}
                           alt=""
-                          className="max-h-full max-w-full object-contain"
+                          className="h-full w-full object-contain"
                         />
                       ) : null}
                     </div>
@@ -197,16 +236,16 @@ export function NextCard({
                       </p>
                       {work.artistName ? (
                         <p
-                          className="m-0"
+                          className="m-0 truncate"
                           style={{ color: theme.aux, fontSize: "clamp(0.75rem, 1.6svh, 0.75rem)" }}
                         >
                           {work.artistName}
                         </p>
                       ) : null}
                     </div>
-                  </li>
-                ) : null,
-              )}
+                  </button>
+                </li>
+              ))}
             </ul>
           </div>
         </MockRegion>
@@ -216,14 +255,14 @@ export function NextCard({
             className="m-0 font-semibold"
             style={{ color: theme.text, fontSize: "clamp(0.8125rem, 2svh, 0.875rem)" }}
           >
-            나의 누적 · 전시 {result.cumulative.exhibitionCount}곳
+            {t(locale, "cumulative", { n: result.cumulative.exhibitionCount })}
           </h3>
           <div className="flex flex-col gap-1.5">
             <p
               className="m-0 font-medium"
               style={{ color: theme.aux, fontSize: "clamp(0.75rem, 1.6svh, 0.75rem)" }}
             >
-              Top 감성
+              {t(locale, "topEmotions")}
             </p>
             <div className="flex flex-wrap gap-2">
               {result.cumulative.topEmotions.map((e) => {
@@ -242,7 +281,8 @@ export function NextCard({
                       className="h-2.5 w-2.5 rounded-full"
                       style={{ background: em?.displayColor ?? theme.text }}
                     />
-                    {emotionNameKo(e.key as EmotionId)} {e.count}회
+                    {emotionLabel(locale, e.key as EmotionId)}{" "}
+                    {t(locale, "times", { n: e.count })}
                   </span>
                 );
               })}
@@ -253,7 +293,7 @@ export function NextCard({
               className="m-0 font-medium"
               style={{ color: theme.aux, fontSize: "clamp(0.75rem, 1.6svh, 0.75rem)" }}
             >
-              Top 색
+              {t(locale, "topColors")}
             </p>
             <div className="flex flex-wrap gap-2">
               {result.cumulative.topColors.map((c) => {
@@ -275,7 +315,7 @@ export function NextCard({
                         border: `1px solid ${theme.border}`,
                       }}
                     />
-                    {c.key} {c.count}회
+                    {c.key} {t(locale, "times", { n: c.count })}
                   </span>
                 );
               })}
@@ -295,7 +335,7 @@ export function NextCard({
                 fontSize: "clamp(0.875rem, 2.2svh, 0.9375rem)",
               }}
             >
-              기록함
+              {t(locale, "archive")}
             </Link>
           ) : (
             <button
@@ -307,7 +347,7 @@ export function NextCard({
               }}
               onClick={onSave}
             >
-              마이룸에 저장
+              {t(locale, "saveMyRoom")}
             </button>
           )}
           <Link
@@ -319,7 +359,7 @@ export function NextCard({
               fontSize: "clamp(0.875rem, 2.2svh, 0.9375rem)",
             }}
           >
-            공유하기
+            {t(locale, "share")}
           </Link>
         </div>
       ) : null}
@@ -348,6 +388,46 @@ export function NextCard({
         inquiredArtworkIds={interestIds}
         artworkTitles={titles}
         role={app.role}
+      />
+
+      <InquirySheet
+        open={Boolean(peekInquiryId)}
+        onClose={() => setPeekInquiryId(null)}
+        theme={theme}
+        leafletId={leafletId}
+        exhibitionId={exhibitionId}
+        inquiredArtworkIds={peekInquiryId ? [peekInquiryId] : []}
+        artworkTitles={titles}
+        role={app.role}
+      />
+
+      <ArtworkPeekSheet
+        open={Boolean(peekWork)}
+        onClose={() => setPeekId(null)}
+        title={peekWork?.title ?? ""}
+        artistName={peekWork?.artistName}
+        imageUrl={peekWork?.imageUrl}
+        description={peekWork?.description}
+        actions={
+          peekWork ? (
+            <>
+              <button
+                type="button"
+                className="btn btn-accent w-full"
+                onClick={openPeekInquiry}
+              >
+                {t(locale, "inquire")}
+              </button>
+              <Link
+                href={`/artworks/${peekWork.detailId}`}
+                className="btn btn-secondary w-full"
+                onClick={() => setPeekId(null)}
+              >
+                {t(locale, "artworkDetail")}
+              </Link>
+            </>
+          ) : null
+        }
       />
     </div>
   );

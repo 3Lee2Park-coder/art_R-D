@@ -10,6 +10,7 @@ import { isOnOrBeforeContractEnd } from "@/lib/leaflet/contractCutoff";
 import { listStudioInquiries, type Inquiry } from "@/lib/leaflet/inquiry";
 import type { InquiryStatus } from "@/lib/leaflet/inquiryStatus";
 import { formatDate } from "@/lib/format";
+import { LOCALE_INBOX_TAGS } from "@/lib/i18n/locale";
 import { downloadCsv } from "@/lib/studio/exportCsv";
 import { buildInquiriesCsvRows, CSV_FILENAMES } from "@/lib/studio/studioCsv";
 import { getInquiryFollowUp } from "@/lib/studio/inquiryFollowUp";
@@ -188,6 +189,11 @@ export default function StudioInquiriesPage() {
                     >
                       <td>
                         <b>{formatDate(q.createdAt.slice(0, 10))}</b>
+                        {q.locale && LOCALE_INBOX_TAGS[q.locale] ? (
+                          <span className="text-mute" style={{ marginLeft: 6, fontSize: 10 }}>
+                            {LOCALE_INBOX_TAGS[q.locale]}
+                          </span>
+                        ) : null}
                       </td>
                       <td>
                         <b>{q.name || "이름 없음"}</b>

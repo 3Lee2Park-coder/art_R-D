@@ -61,6 +61,8 @@ export const SESSION = {
   visitId: "restart.visitId",
   /** [가안] 이번 visitId 동의 { visitId, version } */
   visitConsent: "restart.visitConsent",
+  /** 관람 리플릿 UI·콘텐츠 로케일 [5p] */
+  leafletLocale: "restart.leafletLocale",
 } as const;
 
 const ROLES: Role[] = [

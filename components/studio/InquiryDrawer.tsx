@@ -6,6 +6,7 @@ import { updateInquiry } from "@/lib/leaflet/inquiry";
 import type { InquiryStatus } from "@/lib/leaflet/inquiryStatus";
 import { INQUIRY_STATUSES } from "@/lib/leaflet/inquiryStatus";
 import { formatDate } from "@/lib/format";
+import { LOCALE_INBOX_TAGS } from "@/lib/i18n/locale";
 import {
   getInquiryFollowUp,
   setInquiryFollowUp,
@@ -76,6 +77,9 @@ export function InquiryDrawer({
           <h2>작품 문의</h2>
           <p>
             {formatDate(inquiry.createdAt.slice(0, 10))} 접수
+            {inquiry.locale && LOCALE_INBOX_TAGS[inquiry.locale]
+              ? ` · ${LOCALE_INBOX_TAGS[inquiry.locale]}`
+              : ""}
           </p>
         </div>
         <button type="button" className="drawer-close" onClick={onClose} aria-label="닫기">
