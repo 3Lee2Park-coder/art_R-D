@@ -2,16 +2,11 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useState } from "react";
 import { resolveLeafletTheme } from "@/components/leaflet/theme";
 import { useApp } from "@/components/providers";
 import { ThemeColorPicker } from "@/components/studio/ThemeColorPicker";
 import { Frame, PageTitle, SectionHeader } from "@/components/ui";
-import { type RestartColor } from "@/lib/leaflet/colors";
-import {
-  themeColorNameForExhibition,
-  writeExhibitionThemeColor,
-} from "@/lib/leaflet/exhibitionTheme";
+import { themeColorNameForExhibition } from "@/lib/leaflet/exhibitionTheme";
 import { oneParam } from "@/lib/format";
 
 export default function ExhibitionThemeColorPage() {
@@ -20,25 +15,11 @@ export default function ExhibitionThemeColorPage() {
   const exhibition = app.exhibitions.find(
     (item) => item.id === id && item.galleryId === app.myGalleryId,
   );
-  const contracted = app.role === "gallery-contracted";
-  const canEdit =
-    contracted &&
-    Boolean(exhibition?.leafletEnabled) &&
-    exhibition?.status === "contracted";
 
-  const [selectedName, setSelectedName] = useState(() =>
-    themeColorNameForExhibition(id, exhibition?.themeColorName),
-  );
-  const [tick, setTick] = useState(0);
-
+  const selectedName = exhibition
+    ? themeColorNameForExhibition(id, exhibition.themeColorName)
+    : "";
   const theme = resolveLeafletTheme(selectedName);
-
-  function pick(color: RestartColor) {
-    if (!canEdit) return;
-    writeExhibitionThemeColor(id, color);
-    setSelectedName(color.name);
-    setTick((n) => n + 1);
-  }
 
   if (!exhibition) {
     return (
@@ -53,14 +34,10 @@ export default function ExhibitionThemeColorPage() {
     <Frame width="utility">
       <PageTitle title={exhibition.title} kicker="전시 테마 색상" />
 
-      {!canEdit ? (
-        <p className="mb-6 text-[14px] text-mute">리플릿을 제공하는 계약 전시에서만 고를 수 있습니다.</p>
-      ) : null}
-
       <div className="mt-2">
         <SectionHeader title="전시 테마 색상" />
         {!selectedName ? (
-          <p className="mb-4 text-[14px]">테마 색상을 선택해 주세요.</p>
+          <p className="mb-4 text-[14px]">테마 색상이 없습니다.</p>
         ) : (
           <div className="mb-4 flex flex-wrap items-center gap-3">
             <span
@@ -82,10 +59,10 @@ export default function ExhibitionThemeColorPage() {
           </div>
         )}
 
-        <ThemeColorPicker selectedName={selectedName} onPick={pick} disabled={!canEdit} />
+        <ThemeColorPicker selectedName={selectedName} onPick={() => {}} disabled />
       </div>
 
-      <div className="mt-10" key={tick}>
+      <div className="mt-10">
         <SectionHeader title="리플릿 미리보기" />
         <div
           className="mx-auto w-full max-w-[220px] rounded-sm p-4"

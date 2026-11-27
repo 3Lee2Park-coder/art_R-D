@@ -89,7 +89,19 @@ export function readRole(): Role {
 }
 
 export type ExhibitionPatch = Partial<
-  Pick<Exhibition, "published" | "approvalState" | "ended" | "leafletEnabled" | "description" | "title" | "venue" | "startDate" | "endDate">
+  Pick<
+    Exhibition,
+    | "published"
+    | "approvalState"
+    | "ended"
+    | "leafletEnabled"
+    | "description"
+    | "title"
+    | "venue"
+    | "startDate"
+    | "endDate"
+    | "posterUrl"
+  >
 >;
 
 export type AccountPatches = Record<string, Gallery["contractState"]>;

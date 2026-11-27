@@ -193,6 +193,14 @@ describe("M3·M5 등록 화면 문구", () => {
     expect(src).toContain("readOnly");
     expect(src).toContain("작품 추가");
     expect(src).toContain("removeWork");
+    expect(src).toContain("작품 기록 목표");
+    expect(src).toContain("관심 작품 등록 목표");
+    expect(src).toContain("작품 문의 목표");
+    expect(src).toContain("테마 색상은 등록 후 변경할 수 없어요");
+    expect(src).toContain("포스터 선택");
+    expect(src).toContain("포스터 바꾸기");
+    expect(src).toContain("작품 CSV 일괄 등록");
+    expect(src.indexOf("작품 CSV 일괄 등록")).toBeLessThan(src.indexOf("작품 추가"));
   });
 
   it("부연 문구 삭제", () => {

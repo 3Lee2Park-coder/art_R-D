@@ -198,7 +198,7 @@ export default function InsightsPage() {
               />
             </label>
             <label className="block text-[13px]">
-              관심 등록 목표
+              관심 작품 등록 목표
               <input
                 className="field mt-1"
                 type="number"

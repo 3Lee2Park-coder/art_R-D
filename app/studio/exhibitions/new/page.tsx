@@ -8,6 +8,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import { resolveLeafletTheme } from "@/components/leaflet/theme";
@@ -56,6 +57,8 @@ function NewExhibitionWizard() {
   const [manualArtist, setManualArtist] = useState("");
   const [manualWidth, setManualWidth] = useState("");
   const [manualImage, setManualImage] = useState<string | null>(null);
+  const posterInputRef = useRef<HTMLInputElement>(null);
+  const csvInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const stored = readJSON<WizardDraft | null>(localStorage, KEYS.wizardDraft, null);
@@ -180,6 +183,16 @@ function NewExhibitionWizard() {
 
   function removeWork(workId: string) {
     persist({ ...draft, works: draft.works.filter((w) => w.workId !== workId) });
+  }
+
+  function updateWork(
+    workId: string,
+    patch: Partial<Pick<WizardDraft["works"][number], "title" | "artistName">>,
+  ) {
+    persist({
+      ...draft,
+      works: draft.works.map((w) => (w.workId === workId ? { ...w, ...patch } : w)),
+    });
   }
 
   function setWorkZone(workId: string, zoneId: string | null) {
@@ -374,7 +387,7 @@ function NewExhibitionWizard() {
               <div className="grid gap-3 sm:grid-cols-3">
                 <label className="block">
                   <span className="mb-2 block text-[13px] font-semibold">
-                    기록 목표
+                    작품 기록 목표
                   </span>
                   <input
                     className="field"
@@ -394,7 +407,7 @@ function NewExhibitionWizard() {
                 </label>
                 <label className="block">
                   <span className="mb-2 block text-[13px] font-semibold">
-                    관심 목표
+                    관심 작품 등록 목표
                   </span>
                   <input
                     className="field"
@@ -415,7 +428,7 @@ function NewExhibitionWizard() {
                 </label>
                 <label className="block">
                   <span className="mb-2 block text-[13px] font-semibold">
-                    문의 목표
+                    작품 문의 목표
                   </span>
                   <input
                     className="field"
@@ -461,6 +474,9 @@ function NewExhibitionWizard() {
               selectedName={draft.themeColorName}
               onPick={pickThemeColor}
             />
+            <p className="mt-2 mb-0 text-[13px] text-mute">
+              테마 색상은 등록 후 변경할 수 없어요
+            </p>
           </div>
 
           <button
@@ -485,21 +501,134 @@ function NewExhibitionWizard() {
           <div className="studio-card">
             <h3 className="mt-0 text-[15px] font-semibold">전시 포스터</h3>
             <input
+              ref={posterInputRef}
               type="file"
               accept="image/*"
-              onChange={(e) => void onPoster(e.target.files?.[0] ?? null)}
+              className="hidden"
+              onChange={(e) => {
+                void onPoster(e.target.files?.[0] ?? null);
+                e.target.value = "";
+              }}
             />
-            {draft.posterName ? (
-              <p className="text-[13px] text-mute">{draft.posterName}</p>
-            ) : null}
             {draft.posterDataUrl ? (
-              <img
-                src={draft.posterDataUrl}
-                alt="포스터 미리보기"
-                className="mt-3 max-h-48 rounded-lg object-contain"
-              />
-            ) : null}
+              <>
+                <img
+                  src={draft.posterDataUrl}
+                  alt="포스터 미리보기"
+                  className="mt-1 max-h-48 rounded-lg object-contain"
+                />
+                {draft.posterName ? (
+                  <p className="text-[13px] text-mute">{draft.posterName}</p>
+                ) : null}
+                <button
+                  type="button"
+                  className="btn btn-secondary mt-2"
+                  onClick={() => posterInputRef.current?.click()}
+                >
+                  포스터 바꾸기
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => posterInputRef.current?.click()}
+              >
+                포스터 선택
+              </button>
+            )}
           </div>
+
+          <div className="studio-card">
+            <h3 className="mt-0 text-[15px] font-semibold">작품 CSV 일괄 등록</h3>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => {
+                  const blob = new Blob([artworkTemplateCsv()], {
+                    type: "text/csv;charset=utf-8;",
+                  });
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement("a");
+                  a.href = url;
+                  a.download = "artwork-template.csv";
+                  a.click();
+                  URL.revokeObjectURL(url);
+                }}
+              >
+                양식 다운로드
+              </button>
+              <input
+                ref={csvInputRef}
+                type="file"
+                accept=".csv,text/csv"
+                className="hidden"
+                onChange={(e) => {
+                  void onArtworkFile(e.target.files?.[0] ?? null);
+                  e.target.value = "";
+                }}
+              />
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => csvInputRef.current?.click()}
+              >
+                CSV 파일 선택
+              </button>
+            </div>
+          </div>
+
+          {draft.works.length > 0 ? (
+            <div className="table-wrap">
+              <table className="studio-table">
+                <thead>
+                  <tr>
+                    <th>작품명</th>
+                    <th>작가</th>
+                    <th>가로</th>
+                    <th>설명</th>
+                    <th aria-label="삭제" />
+                  </tr>
+                </thead>
+                <tbody>
+                  {draft.works.map((w) => (
+                    <tr key={w.workId}>
+                      <td>
+                        <input
+                          className="field"
+                          value={w.title}
+                          onChange={(e) =>
+                            updateWork(w.workId, { title: e.target.value })
+                          }
+                        />
+                      </td>
+                      <td>
+                        <input
+                          className="field"
+                          value={w.artistName}
+                          onChange={(e) =>
+                            updateWork(w.workId, { artistName: e.target.value })
+                          }
+                        />
+                      </td>
+                      <td>{w.widthCm ?? "—"}</td>
+                      <td>{w.description ?? "—"}</td>
+                      <td>
+                        <button
+                          type="button"
+                          className="btn btn-secondary min-h-9 px-2"
+                          onClick={() => removeWork(w.workId)}
+                        >
+                          삭제
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : null}
 
           <div className="studio-card">
             <h3 className="mt-0 text-[15px] font-semibold">작품 추가</h3>
@@ -548,69 +677,6 @@ function NewExhibitionWizard() {
               작품 추가
             </button>
           </div>
-
-          <div className="studio-card">
-            <h3 className="mt-0 text-[15px] font-semibold">작품 목록 CSV</h3>
-            <div className="mt-2 flex flex-wrap gap-2">
-              <button
-                type="button"
-                className="btn btn-secondary"
-                onClick={() => {
-                  const blob = new Blob([artworkTemplateCsv()], {
-                    type: "text/csv;charset=utf-8;",
-                  });
-                  const url = URL.createObjectURL(blob);
-                  const a = document.createElement("a");
-                  a.href = url;
-                  a.download = "artwork-template.csv";
-                  a.click();
-                  URL.revokeObjectURL(url);
-                }}
-              >
-                양식 다운로드
-              </button>
-              <input
-                type="file"
-                accept=".csv,text/csv"
-                onChange={(e) => void onArtworkFile(e.target.files?.[0] ?? null)}
-              />
-            </div>
-          </div>
-
-          {draft.works.length > 0 ? (
-            <div className="table-wrap">
-              <table className="studio-table">
-                <thead>
-                  <tr>
-                    <th>작품명</th>
-                    <th>작가</th>
-                    <th>가로</th>
-                    <th>설명</th>
-                    <th aria-label="삭제" />
-                  </tr>
-                </thead>
-                <tbody>
-                  {draft.works.map((w) => (
-                    <tr key={w.workId}>
-                      <td>{w.title}</td>
-                      <td>{w.artistName}</td>
-                      <td>{w.widthCm ?? "—"}</td>
-                      <td>{w.description ?? "—"}</td>
-                      <td>
-                        <button
-                          type="button"
-                          className="btn btn-secondary min-h-9 px-2"
-                          onClick={() => removeWork(w.workId)}
-                        >
-                          삭제
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : null}
 
           <div className="flex flex-wrap gap-2">
             <button type="button" className="btn btn-secondary" onClick={() => goStep(1)}>

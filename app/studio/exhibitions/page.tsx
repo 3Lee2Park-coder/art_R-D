@@ -155,6 +155,14 @@ export default function StudioPage() {
                     <td>{row.leafletCount}</td>
                     <td>
                       <div className="ex-ops-actions">
+                        {contracted || archive ? (
+                          <Link
+                            href={`/studio/exhibitions/${e.id}/edit`}
+                            className="btn btn-secondary"
+                          >
+                            수정
+                          </Link>
+                        ) : null}
                         {contracted ? (
                           <Link
                             href={`/studio/exhibitions/${e.id}/review`}
