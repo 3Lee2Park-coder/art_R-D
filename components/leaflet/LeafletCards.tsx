@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { CoverCard } from "@/components/leaflet/CoverCard";
@@ -235,19 +236,43 @@ function LeafletCardsInner({ leaflet, readOnly = false }: { leaflet: Leaflet; re
               <div className="flex min-h-0 flex-1 flex-col overflow-hidden px-4 pt-4 pb-14">
                 {card}
               </div>
-              {i === 0 && showDecorate ? (
-                <button
-                  type="button"
-                  data-decorate-pill
-                  className="absolute top-4 right-4 z-20 flex h-11 items-center rounded-full px-4 text-[13px] font-semibold shadow-sm"
-                  style={{
-                    background: theme.text,
-                    color: theme.bg,
-                  }}
-                  onClick={() => setDecorateOpen(true)}
-                >
-                  {t(locale, "decorate")}
-                </button>
+              {i === 0 ? (
+                <div className="absolute top-4 right-4 z-20 flex items-center gap-2">
+                  <Link
+                    href={`/leaflets/${leaflet.id}/share`}
+                    data-share-icon
+                    aria-label={t(locale, "shareIcon")}
+                    className="flex h-11 w-11 items-center justify-center rounded-full shadow-sm"
+                    style={{
+                      background: theme.text,
+                      color: theme.bg,
+                    }}
+                  >
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>
+                      <path
+                        d="M12 3v10M8.5 6.5 12 3l3.5 3.5M5 14v4.5A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V14"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </Link>
+                  {showDecorate ? (
+                    <button
+                      type="button"
+                      data-decorate-pill
+                      className="flex h-11 items-center rounded-full px-4 text-[13px] font-semibold shadow-sm"
+                      style={{
+                        background: theme.text,
+                        color: theme.bg,
+                      }}
+                      onClick={() => setDecorateOpen(true)}
+                    >
+                      {t(locale, "decorate")}
+                    </button>
+                  ) : null}
+                </div>
               ) : null}
               <div
                 className="absolute inset-x-0 bottom-0 flex h-12 items-center justify-center gap-1.5"
