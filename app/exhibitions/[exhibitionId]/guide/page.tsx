@@ -30,25 +30,14 @@ export default function GuidePage() {
   }, []);
 
   return (
-    <div
-      className="mx-auto flex w-full leaflet-col flex-col"
-      style={{
-        minHeight: "100svh",
-        paddingTop: "max(1rem, env(safe-area-inset-top))",
-        paddingBottom: "max(1rem, env(safe-area-inset-bottom))",
-      }}
-    >
-      <h1 className="display shrink-0">{t(locale, "guideTitle")}</h1>
-      <p className="mt-2 shrink-0 text-[14px] text-mute-on-dark">
-        {t(locale, "guideLead")}
+    <div className="mx-auto w-full leaflet-col py-8 pb-24">
+      <h1 className="display">{t(locale, "guideTitle")}</h1>
+      <p className="mt-4 text-mute-on-dark">{t(locale, "guideLead")}</p>
+      <GuideSharePreview locale={locale} />
+      <p className="mt-3 text-center text-[14px] text-mute-on-dark">
+        {t(locale, "guideSample")}
       </p>
-      <div className="min-h-0 flex-1">
-        <GuideSharePreview locale={locale} />
-        <p className="mt-2 text-center text-[13px] text-mute-on-dark">
-          {t(locale, "guideSample")}
-        </p>
-      </div>
-      <label className="mt-3 flex min-h-11 shrink-0 items-center gap-3">
+      <label className="mt-8 flex min-h-12 items-center gap-3">
         <input
           type="checkbox"
           className="h-5 w-5"
@@ -59,7 +48,7 @@ export default function GuidePage() {
       </label>
       <button
         type="button"
-        className="btn btn-accent mt-2 w-full shrink-0"
+        className="btn btn-accent mt-6 w-full"
         onClick={() => {
           if (hide) app.hideGuideForWeek();
           router.push(`/exhibitions/${id}/hub${suffix}`);

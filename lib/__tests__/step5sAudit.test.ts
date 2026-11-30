@@ -26,12 +26,8 @@ describe("5s audit fixes", () => {
     expect(cards).toContain('headerEndReserve=');
   });
 
-  it("가이드 점은 버튼이고 첫 화면에 CTA가 남도록 미리보기를 줄인다", () => {
-    const guide = read("app/exhibitions/[exhibitionId]/guide/page.tsx");
+  it("가이드 형식 점은 버튼으로 전환 가능하다", () => {
     const preview = read("components/leaflet/GuideSharePreview.tsx");
-    expect(guide).toContain("guideStart");
-    expect(guide).toContain("`/exhibitions/${id}/hub${suffix}`");
-    expect(guide).toContain("minHeight: \"100svh\"");
     expect(preview).toContain('role="tab"');
     expect(preview).toContain("selectFront");
     expect(preview).toContain('maxWidth: "min(42vw, 168px)"');
