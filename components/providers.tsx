@@ -37,7 +37,9 @@ import {
   mergeVisitorOnLogin,
   newVisitId,
 } from "@/lib/leaflet/visitSession";
+import { getHomeFixtures } from "@/lib/mock/homeFixtures";
 import { getStudioFixtures } from "@/lib/mock/studioFixtures";
+import { todayISO } from "@/lib/format";
 import { writeVisitConsent } from "@/lib/leaflet/visitConsent";
 import { modeFor, screenIdFor } from "@/lib/screens";
 import {
@@ -730,21 +732,33 @@ export function Providers({ children }: { children: React.ReactNode }) {
 
   const exhibitions = useMemo(() => {
     const map = new Map<string, Exhibition>();
-    for (const exhibition of exhibitionSeed) map.set(exhibition.id, { ...exhibition, ...patches[exhibition.id] });
-    for (const exhibition of added) map.set(exhibition.id, { ...exhibition, ...patches[exhibition.id] });
+    for (const exhibition of exhibitionSeed) {
+      map.set(exhibition.id, { ...exhibition, ...patches[exhibition.id] });
+    }
+    // 홈 데모 목업 — 시드 id가 같으면 시드가 이김
+    for (const exhibition of getHomeFixtures(todayISO()).exhibitions) {
+      if (!map.has(exhibition.id)) {
+        map.set(exhibition.id, { ...exhibition, ...patches[exhibition.id] });
+      }
+    }
+    for (const exhibition of added) {
+      map.set(exhibition.id, { ...exhibition, ...patches[exhibition.id] });
+    }
     return [...map.values()];
   }, [added, patches]);
 
-  const galleries = useMemo(
-    () =>
-      gallerySeed.map((gallery) => {
-        const withContract = accounts[gallery.id]
-          ? { ...gallery, contractState: accounts[gallery.id] }
-          : gallery;
-        return applyGalleryProfile(withContract, galleryProfiles[gallery.id]);
-      }),
-    [accounts, galleryProfiles],
-  );
+  const galleries = useMemo(() => {
+    const homeGalleries = getHomeFixtures(todayISO()).galleries;
+    const seedIds = new Set(gallerySeed.map((g) => g.id));
+    const fromSeed = gallerySeed.map((gallery) => {
+      const withContract = accounts[gallery.id]
+        ? { ...gallery, contractState: accounts[gallery.id] }
+        : gallery;
+      return applyGalleryProfile(withContract, galleryProfiles[gallery.id]);
+    });
+    const fromHome = homeGalleries.filter((g) => !seedIds.has(g.id));
+    return [...fromSeed, ...fromHome];
+  }, [accounts, galleryProfiles]);
 
   const artists = useMemo(
     () => mergeArtists(mergeArtists(artistSeed, getStudioFixtures().artists), addedArtists),

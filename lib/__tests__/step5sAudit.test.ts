@@ -27,11 +27,13 @@ describe("5s audit fixes", () => {
   });
 
   it("가이드 형식 점은 버튼으로 전환 가능하다", () => {
-    const preview = read("components/leaflet/GuideSharePreview.tsx");
-    expect(preview).toContain('role="tab"');
-    expect(preview).toContain("selectFront");
-    expect(preview).toContain('maxWidth: "min(42vw, 168px)"');
-    expect(preview).not.toMatch(/mt-4 flex items-center justify-center gap-2" aria-hidden>/);
+    const guide = read("components/leaflet/GuideSharePreview.tsx");
+    const stack = read("components/leaflet/StackedSharePreview.tsx");
+    expect(guide).toContain("StackedSharePreview");
+    expect(guide).toContain('maxWidth="min(42vw, 168px)"');
+    expect(stack).toContain('role="tab"');
+    expect(stack).toContain("selectFront");
+    expect(stack).not.toMatch(/mt-4 flex items-center justify-center gap-2" aria-hidden>/);
   });
 
   it("theme-color는 고르기(검색·색판)가 없고 write를 호출하지 않는다", () => {
