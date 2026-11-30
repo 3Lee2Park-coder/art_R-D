@@ -157,7 +157,11 @@ function LeafletCardsInner({ leaflet, readOnly = false }: { leaflet: Leaflet; re
       galleryLine={galleryLine}
       artistLine={showArtists}
       imageUrl={imageUrl}
-      dateEndPad={!readOnly && Boolean(leaflet.records?.length)}
+      headerEndReserve={
+        !readOnly && Boolean(leaflet.records?.length)
+          ? "share-decorate"
+          : "share"
+      }
     />,
     <RecordsCard
       key="records"

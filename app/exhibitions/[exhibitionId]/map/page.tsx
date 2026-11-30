@@ -11,6 +11,7 @@ import { useTitle } from "@/components/ui";
 import { useVisitGate } from "@/components/visit-gate";
 import type { EmotionId } from "@/lib/leaflet/emotions";
 import { formatPrice, oneParam } from "@/lib/format";
+import { canViewArtworkPrice } from "@/lib/priceVisibility";
 
 export default function MapPage() {
   const id = oneParam(useParams<{ exhibitionId: string }>().exhibitionId);
@@ -145,7 +146,7 @@ export default function MapPage() {
         footer={
           artwork ? (
             <>
-              {artwork.priceKrw !== null ? (
+              {canViewArtworkPrice(app.role) && artwork.priceKrw !== null ? (
                 <p className="price-badge m-0">{formatPrice(artwork.priceKrw)}</p>
               ) : null}
               <button

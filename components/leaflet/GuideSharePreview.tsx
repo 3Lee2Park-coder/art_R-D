@@ -15,7 +15,6 @@ const ORDER: ShareFormat[] = ["featured", "collage", "poster"];
 function rotateToFront(front: ShareFormat): ShareFormat[] {
   const idx = ORDER.indexOf(front);
   if (idx < 0) return [...GUIDE_PREVIEW_STACK];
-  // left peek, front, right peek
   const left = ORDER[(idx + ORDER.length - 1) % ORDER.length]!;
   const right = ORDER[(idx + 1) % ORDER.length]!;
   return [left, front, right];
@@ -72,6 +71,10 @@ export function GuideSharePreview({ locale }: { locale: LeafletLocale }) {
     if (urls[next]) setFront(next);
   }
 
+  function selectFront(format: ShareFormat) {
+    if (urls[format]) setFront(format);
+  }
+
   function onTouchStart(e: TouchEvent) {
     touchX.current = e.touches[0]?.clientX ?? null;
   }
@@ -87,10 +90,14 @@ export function GuideSharePreview({ locale }: { locale: LeafletLocale }) {
   }
 
   return (
-    <div className="mt-8">
+    <div className="mt-3" data-guide-share-preview>
       <div
-        className="relative mx-auto w-full max-w-[300px]"
-        style={{ aspectRatio: "9 / 16", minHeight: 280 }}
+        className="relative mx-auto w-full"
+        style={{
+          maxWidth: "min(42vw, 168px)",
+          aspectRatio: "9 / 16",
+          minHeight: 140,
+        }}
         onTouchStart={onTouchStart}
         onTouchEnd={onTouchEnd}
       >
@@ -138,7 +145,7 @@ export function GuideSharePreview({ locale }: { locale: LeafletLocale }) {
                 pointerEvents: isFront || !reduceMotion ? "auto" : "none",
               }}
               onClick={() => {
-                if (!isFront) setFront(format);
+                if (!isFront) selectFront(format);
               }}
             >
               <img
@@ -152,18 +159,32 @@ export function GuideSharePreview({ locale }: { locale: LeafletLocale }) {
         })}
       </div>
 
-      <div className="mt-4 flex items-center justify-center gap-2" aria-hidden>
-        {ORDER.map((format) => (
-          <span
-            key={format}
-            className="block h-1.5 rounded-full"
-            style={{
-              width: front === format ? 16 : 6,
-              background:
-                front === format ? "#F6CD52" : "rgba(255,255,255,0.35)",
-            }}
-          />
-        ))}
+      <div
+        className="mt-2 flex items-center justify-center gap-2"
+        role="tablist"
+        aria-label="미리보기"
+      >
+        {ORDER.map((format) => {
+          const on = front === format;
+          const enabled = Boolean(urls[format]);
+          return (
+            <button
+              key={format}
+              type="button"
+              role="tab"
+              aria-selected={on}
+              aria-label={format}
+              disabled={!enabled}
+              className="block h-1.5 rounded-full border-0 p-0"
+              style={{
+                width: on ? 16 : 6,
+                background: on ? "#F6CD52" : "rgba(255,255,255,0.35)",
+                opacity: enabled ? 1 : 0.35,
+              }}
+              onClick={() => selectFront(format)}
+            />
+          );
+        })}
       </div>
     </div>
   );

@@ -14,8 +14,11 @@ export function CoverCard({
   galleryLine,
   artistLine,
   imageUrl,
-  /** 꾸미기 필 자리 — 공유 미리보기에서는 false */
-  dateEndPad = false,
+  /**
+   * 우측 상단 공유(·꾸미기) 자리 확보.
+   * share: 아이콘만 / share-decorate: 아이콘+꾸미기
+   */
+  headerEndReserve = "none" as "none" | "share" | "share-decorate",
 }: {
   result: LeafletResult;
   theme: LeafletTheme;
@@ -24,9 +27,15 @@ export function CoverCard({
   galleryLine: string;
   artistLine: string;
   imageUrl: string | null;
-  dateEndPad?: boolean;
+  headerEndReserve?: "none" | "share" | "share-decorate";
 }) {
   const locale = useLeafletLocale();
+  const datePadClass =
+    headerEndReserve === "share-decorate"
+      ? "pr-[8.5rem]"
+      : headerEndReserve === "share"
+        ? "pr-[3.25rem]"
+        : undefined;
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-3 overflow-hidden">
@@ -42,7 +51,7 @@ export function CoverCard({
         </span>
         <span
           data-cover-date
-          className={dateEndPad ? "pr-[5.5rem]" : undefined}
+          className={datePadClass}
           style={{ color: theme.aux, fontSize: "clamp(0.75rem, 1.8svh, 0.8125rem)" }}
         >
           {formatDate(visitDate)}

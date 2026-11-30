@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useApp } from "@/components/providers";
 import { Frame, PageTitle } from "@/components/ui";
 import { formatPrice, oneParam } from "@/lib/format";
+import { canViewArtworkPrice } from "@/lib/priceVisibility";
 
 export default function ArtworkPage() {
   const params = useParams<{ artworkId: string }>();
@@ -44,7 +45,11 @@ export default function ArtworkPage() {
           <p className="caption m-0">관심 {artwork.likeCount}</p>
         </div>
         <div className="sticky-cta">
-          <p className="price m-0 text-[17px]">{artwork.priceKrw !== null ? formatPrice(artwork.priceKrw) : ""}</p>
+          <p className="price m-0 text-[17px]">
+            {canViewArtworkPrice(app.role) && artwork.priceKrw !== null
+              ? formatPrice(artwork.priceKrw)
+              : ""}
+          </p>
           <button
             type="button"
             className="btn btn-primary"

@@ -4,12 +4,17 @@ import Link from "next/link";
 import { useApp } from "@/components/providers";
 import { Frame, PageTitle, SiteFooter } from "@/components/ui";
 import { formatPrice } from "@/lib/format";
+import { canViewArtworkPrice } from "@/lib/priceVisibility";
 
 export default function CartPage() {
   const app = useApp();
+  const showPrice = canViewArtworkPrice(app.role);
   const items = app.cart.map((id) => app.artworks.find((artwork) => artwork.id === id)).filter((artwork) => artwork !== undefined);
   const priced = items.filter((artwork) => artwork.priceKrw !== null);
-  const total = priced.length === items.length && items.length > 0 ? priced.reduce((sum, artwork) => sum + (artwork.priceKrw ?? 0), 0) : null;
+  const total =
+    showPrice && priced.length === items.length && items.length > 0
+      ? priced.reduce((sum, artwork) => sum + (artwork.priceKrw ?? 0), 0)
+      : null;
 
   return (
     <>
@@ -37,7 +42,9 @@ export default function CartPage() {
                     </Link>
                     {artist ? <p className="caption">{artist.name}</p> : null}
                   </div>
-                  {artwork.priceKrw !== null ? <p className="price m-0">{formatPrice(artwork.priceKrw)}</p> : null}
+                  {showPrice && artwork.priceKrw !== null ? (
+                    <p className="price m-0">{formatPrice(artwork.priceKrw)}</p>
+                  ) : null}
                   <button type="button" className="btn btn-utility" onClick={() => app.removeFromCart(artwork.id)}>
                     빼기
                   </button>

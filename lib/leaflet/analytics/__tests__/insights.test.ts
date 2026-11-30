@@ -33,11 +33,14 @@ describe("insights analytics", () => {
       interests: emptyInterests,
       zones: emptyZones,
     });
-    expect(a.goalRows.find((g) => g.label === "작품 기록")?.achievementPct).toBeNull();
-    expect(a.goalRows.find((g) => g.label === "관심 등록")?.achievementPct).toBe(
-      10,
-    );
-    expect(a.goalRows.find((g) => g.label === "작품 문의")?.achievementPct).toBeNull();
+    expect(a.goalRows.find((g) => g.label === "작품 기록 목표")?.achievementPct).toBeNull();
+    expect(
+      a.goalRows.find((g) => g.label === "관심 작품 등록 목표")?.achievementPct,
+    ).toBe(10);
+    expect(a.goalRows.find((g) => g.label === "작품 문의 목표")?.achievementPct).toBeNull();
+    expect(a.goalRows.some((g) => g.label === "작품 기록")).toBe(false);
+    expect(a.goalRows.some((g) => g.label === "관심 등록")).toBe(false);
+    expect(a.goalRows.some((g) => g.label === "작품 문의")).toBe(false);
   });
 
   it("근거 0이면 카드 없음", () => {

@@ -57,8 +57,8 @@ describe("5o exhibition edit route + locks", () => {
   it("theme-color 페이지는 writeExhibitionThemeColor를 호출하지 않는다", () => {
     const src = read("app/studio/exhibitions/[exhibitionId]/theme-color/page.tsx");
     expect(src).not.toContain("writeExhibitionThemeColor");
-    expect(src).toContain("disabled");
-    expect(src).toContain("ThemeColorPicker");
+    expect(src).not.toContain("ThemeColorPicker");
+    expect(src).not.toContain("색상명 검색");
   });
 
   it("ExhibitionPatch에 posterUrl이 있다", () => {
@@ -73,6 +73,7 @@ describe("5o goal labels", () => {
   it("마법사·인사이트 라벨이 같다", () => {
     const wizard = read("app/studio/exhibitions/new/page.tsx");
     const insights = read("app/studio/insights/[exhibitionId]/page.tsx");
+    const analytics = read("lib/leaflet/analytics/insights.ts");
     for (const label of [
       "작품 기록 목표",
       "관심 작품 등록 목표",
@@ -80,10 +81,14 @@ describe("5o goal labels", () => {
     ]) {
       expect(wizard).toContain(label);
       expect(insights).toContain(label);
+      expect(analytics).toContain(`label: "${label}"`);
     }
     expect(wizard).not.toContain(">기록 목표<");
     expect(wizard).not.toContain(">관심 목표<");
     expect(wizard).not.toContain(">문의 목표<");
+    expect(analytics).not.toContain('label: "작품 기록"');
+    expect(analytics).not.toContain('label: "관심 등록"');
+    expect(analytics).not.toContain('label: "작품 문의"');
   });
 });
 

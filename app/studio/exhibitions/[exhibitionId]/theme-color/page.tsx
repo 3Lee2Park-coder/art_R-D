@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { resolveLeafletTheme } from "@/components/leaflet/theme";
 import { useApp } from "@/components/providers";
-import { ThemeColorPicker } from "@/components/studio/ThemeColorPicker";
 import { Frame, PageTitle, SectionHeader } from "@/components/ui";
 import { themeColorNameForExhibition } from "@/lib/leaflet/exhibitionTheme";
 import { oneParam } from "@/lib/format";
@@ -58,8 +57,6 @@ export default function ExhibitionThemeColorPage() {
             </div>
           </div>
         )}
-
-        <ThemeColorPicker selectedName={selectedName} onPick={() => {}} disabled />
       </div>
 
       <div className="mt-10">

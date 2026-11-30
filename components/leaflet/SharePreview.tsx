@@ -87,10 +87,10 @@ export function SharePreview({
 
   useEffect(() => {
     let cancelled = false;
-    let objectUrl: string | null = null;
     async function run() {
       if (!leaflet.exhibitionId) return;
       setBusy(true);
+      setPreviewUrl(null);
       try {
         const canvas = await renderShareCardCanvas({
           format,
@@ -104,8 +104,7 @@ export function SharePreview({
           origin: typeof window !== "undefined" ? window.location.origin : "",
         });
         if (cancelled) return;
-        objectUrl = canvas.toDataURL("image/png");
-        setPreviewUrl(objectUrl);
+        setPreviewUrl(canvas.toDataURL("image/png"));
       } catch {
         if (!cancelled) setPreviewUrl(null);
       } finally {
@@ -180,15 +179,32 @@ export function SharePreview({
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-[480px] flex-col gap-5 px-4 pb-24 pt-6">
-      <h1 className="m-0 text-[22px] font-semibold">{t(locale, "shareTitle")}</h1>
+    <div
+      className="mx-auto flex w-full max-w-[480px] flex-col px-4"
+      style={{
+        minHeight: "100svh",
+        paddingTop: "max(1rem, env(safe-area-inset-top))",
+        paddingBottom: "max(1rem, env(safe-area-inset-bottom))",
+      }}
+      data-share-preview
+    >
+      <h1 className="m-0 shrink-0 text-[20px] font-semibold">{t(locale, "shareTitle")}</h1>
 
       <div
-        className="mx-auto w-full overflow-hidden rounded-2xl bg-canvas-dark-deep"
-        style={{ aspectRatio: "9 / 16", maxWidth: 342 }}
+        className="relative mx-auto mt-3 min-h-0 w-full flex-1 overflow-hidden rounded-2xl bg-canvas-dark-deep"
+        style={{
+          maxWidth: 300,
+          maxHeight: "min(52svh, 480px)",
+          aspectRatio: "9 / 16",
+        }}
+        data-share-preview-card
       >
         {previewUrl ? (
-          <img src={previewUrl} alt="" className="h-full w-full object-contain" />
+          <img
+            src={previewUrl}
+            alt=""
+            className="h-full w-full object-contain"
+          />
         ) : (
           <div className="flex h-full items-center justify-center text-[13px] text-mute-on-dark">
             {busy ? "…" : "—"}
@@ -196,7 +212,7 @@ export function SharePreview({
         )}
       </div>
 
-      <div className="grid grid-cols-3 gap-2">
+      <div className="mt-3 shrink-0 grid grid-cols-3 gap-2" data-share-format-tabs>
         {(["collage", "featured", "poster"] as ShareFormat[]).map((f) => {
           const on = format === f;
           const enabled = avail[f];
@@ -205,7 +221,7 @@ export function SharePreview({
               key={f}
               type="button"
               disabled={!enabled}
-              className="flex flex-col items-center gap-1 rounded-xl border px-2 py-3 text-[12px] font-medium"
+              className="flex flex-col items-center gap-1 rounded-xl border px-2 py-2.5 text-[12px] font-medium"
               style={{
                 opacity: enabled ? 1 : 0.35,
                 borderColor: on ? "var(--accent, #c45c26)" : "rgba(255,255,255,0.15)",
@@ -219,7 +235,7 @@ export function SharePreview({
         })}
       </div>
 
-      <div className="flex flex-col gap-2">
+      <div className="mt-3 flex shrink-0 flex-col gap-2" data-share-actions>
         <button type="button" className="btn btn-secondary w-full" onClick={() => void saveImage()}>
           {t(locale, "saveImage")}
         </button>

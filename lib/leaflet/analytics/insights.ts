@@ -55,13 +55,13 @@ export function buildInsightsAnalytics(input: {
 
   const goalRows: GoalProgressRow[] = [
     {
-      label: "작품 기록",
+      label: "작품 기록 목표",
       actual: input.interests.totalRecords,
       target: targets.records,
       achievementPct: achievement(input.interests.totalRecords, targets.records),
     },
     {
-      label: "관심 등록",
+      label: "관심 작품 등록 목표",
       actual: input.interests.totalInterests,
       target: targets.interests,
       achievementPct: achievement(
@@ -70,7 +70,7 @@ export function buildInsightsAnalytics(input: {
       ),
     },
     {
-      label: "작품 문의",
+      label: "작품 문의 목표",
       actual: input.interests.totalInquiries,
       target: targets.inquiries,
       achievementPct: achievement(

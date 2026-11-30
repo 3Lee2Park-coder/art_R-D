@@ -1,6 +1,10 @@
+"use client";
+
 import Link from "next/link";
+import { useApp } from "@/components/providers";
 import type { Artist, Artwork, Exhibition, Gallery } from "@/lib/types";
 import { formatPeriod, formatPrice } from "@/lib/format";
+import { canViewArtworkPrice } from "@/lib/priceVisibility";
 
 export function ArtworkCard({
   artwork,
@@ -11,6 +15,10 @@ export function ArtworkCard({
   artistName?: string;
   shelf?: boolean;
 }) {
+  const app = useApp();
+  const showPrice =
+    canViewArtworkPrice(app.role) && artwork.priceKrw !== null;
+
   return (
     <article className={shelf ? "shelf-artwork" : undefined}>
       <Link href={`/artworks/${artwork.id}`} className="block text-inherit no-underline">
@@ -20,7 +28,9 @@ export function ArtworkCard({
         <div className="card-caption">
           <h3 className="card-title">{artwork.title}</h3>
           {artistName ? <p className="caption">{artistName}</p> : null}
-          {artwork.priceKrw !== null ? <p className="price text-[17px]">{formatPrice(artwork.priceKrw)}</p> : null}
+          {showPrice ? (
+            <p className="price text-[17px]">{formatPrice(artwork.priceKrw!)}</p>
+          ) : null}
         </div>
       </Link>
     </article>
