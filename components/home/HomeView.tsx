@@ -179,7 +179,7 @@ export function HomeView() {
         data-home-section="H-9"
       >
         <div className="band-inner home-band-inner page-wrap max-w-[1440px]">
-          <p className="home-band-title">{HOME_COPY.operatorTitle}</p>
+          <p className="home-band-title section-title">{HOME_COPY.operatorTitle}</p>
           <Link href="/login" className="btn btn-accent">
             {HOME_COPY.operatorCta}
           </Link>

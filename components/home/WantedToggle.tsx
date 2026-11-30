@@ -95,7 +95,7 @@ export function WantedToggle({
   return (
     <button
       type="button"
-      className={`wanted-toggle wanted-toggle-full${on ? " is-on" : ""}`}
+      className={`btn wanted-toggle wanted-toggle-full ${on ? "btn-primary is-on" : "btn-secondary"}`}
       aria-label={label}
       aria-pressed={on}
       onClick={handleClick}

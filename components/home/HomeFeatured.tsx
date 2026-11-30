@@ -24,7 +24,7 @@ function FeaturedCard({
     <article className="home-featured-card">
       <Link
         href={href}
-        className="home-featured-poster"
+        className="home-featured-poster frame-poster"
         aria-label={`${exhibition.title} ${HOME_COPY.viewExhibition}`}
       >
         <img src={exhibition.posterUrl} alt={exhibition.title} />

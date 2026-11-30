@@ -53,7 +53,7 @@ function PeriodCardView({
       >
         <img src={cover.posterUrl} alt="" />
       </Link>
-      <h3 className="period-card-title">{PERIOD_TITLE[card.key]}</h3>
+      <h3 className="period-card-title card-title">{PERIOD_TITLE[card.key]}</h3>
       <ul className="period-card-rows">
         {card.rows.map((exhibition) => {
           const gallery = exhibition.galleryId
@@ -82,7 +82,7 @@ function PeriodCardView({
                     ) : null}
                   </span>
                   {place ? (
-                    <span className="period-card-row-place">{place}</span>
+                    <span className="period-card-row-place caption">{place}</span>
                   ) : null}
                 </span>
               </Link>
@@ -96,7 +96,7 @@ function PeriodCardView({
           );
         })}
       </ul>
-      <Link href="/exhibitions" className="period-card-all">
+      <Link href="/exhibitions" className="period-card-all link">
         {HOME_COPY.periodAll}
       </Link>
     </article>
