@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
-<title>RestArt 관람객 — 기록형 전시 (미계약 등록 / 미등록), R7 형식</title>
+<title>RestArt 관람객 — 기록형 전시 (미계약 등록 / 미등록) 최종, R7 형식</title>
 <style>
 /* RestArt 웹 화면 공통 스타일 | 웜 화이트 | 2026-12-09 */
 @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css');
@@ -274,60 +274,67 @@ a{color:inherit;text-decoration:none}
 .photo-row .thumb{width:72px;height:90px;border-radius:var(--rs);flex:none;border:1px solid var(--line)}
 .photo-row .meta{flex:1;font-size:13px}
 .readonly{background:var(--soft);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;font-size:14px;color:var(--text)}
-.lf.record{background:#5C6B5A}
 .empty{padding:48px 12px;text-align:center}
 </style>
 </head>
+/* R7-REC final 12/11 */
+.lf.warm{background:var(--bg);color:var(--text);border:1px solid var(--line);box-shadow:none}
+.lf.warm .sub{opacity:.7;color:var(--sub)}
+.lf.warm .top{color:var(--text)}
+.lf.warm .rule{background:var(--line)}
+.lf.warm .dots5 i{background:#D9D4CD}
+.lf.warm .dots5 i.on{background:var(--ink)}
+.lf.warm .frame{box-shadow:0 0 0 1px var(--line)}
+.lf.warm .lbtn{border-color:#CFCAC3;color:var(--ink)}
+.lf.warm .lbtn.main{background:var(--ink);color:var(--on-ink);border-color:var(--ink)}
+.mood-scroll{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+.mood-scroll .chip{flex:none;white-space:nowrap}
+.meta-quiet{font-size:11px;color:var(--faint);font-weight:500}
+.cover-blank{background:var(--bg);border:1px solid var(--line);display:flex;align-items:center;justify-content:center}
+.scr.trio{width:auto;max-width:1280px}
+.scr.trio .phones{display:flex;flex-wrap:wrap;gap:24px}
+.scr.trio .phone{flex:none}
+.scr.trio .cap{font-size:12px;font-weight:700;margin:0 0 6px;color:#555}
+
 
 <body>
 
 <div class="doc-h">
   <h1>RestArt 관람객 — 기록형 전시 (미계약 등록 / 미등록)</h1>
-  <p>디자인: 웜 화이트 | 모바일 390px | R7과 같은 형식 | 작성 2026-12-11<br>
-  계약 등록 전시의 QR 관람·풀 리플릿은 <b>R7_화면_관람객_261211_공유용.html</b> (V-12 ~ V-21, V-31)을 보세요.<br>
-  이 파일은 <b>미계약 등록</b>(전시 찾기 → 기록하기)과 <b>미계약 미등록</b>(직접 입력 → 사진 첨부)만 그립니다. 관람객에게 「비계약」뱃지는 숨깁니다. CTA만 다릅니다(계약=관람 시작 / 미계약 등록=기록하기).<br>
-  결과물: <code>kind: record</code> 가벼운 기록 리플릿. 배치도·작품 인식·관심·문의·5장 사후 리플릿 없음.</p>
+  <p>디자인: 웜 화이트 | 모바일 390px | R7과 같은 형식 | 최종 2026-12-11<br>
+  계약 전시 QR 관람·풀 리플릿은 <b>R7_화면_관람객_261211_공유용.html</b>을 보세요. 전시 찾기는 R7 <b>V-11</b>을 씁니다(이 파일의 V-11-R은 표식 확인용).<br>
+  결과물: 기록 리플릿 3장(표지 · 나의 기록 · 다음 감상), 기본 테마 웜 화이트. 미계약 등록·미등록 동일 템플릿.</p>
 </div>
 
 <div class="index">
-  <b>흐름</b> 미계약 등록: V-70 → V-71 → V-72 (→ V-73) → V-74 → V-75 &nbsp;|&nbsp; 미계약 미등록: V-76 → V-77 → V-78 (→ V-73) → V-74 · 검색 실패 V-79 → V-77<br>
-  <b>미계약 등록</b>
-  <a href="#V-70">V-70 전시 찾기</a>
-  <a href="#V-71">V-71 전시 상세</a>
-  <a href="#V-72">V-72 기록 편집</a>
-  <a href="#V-73">V-73 업로드 동의</a>
-  <a href="#V-74">V-74 저장 완료</a>
+  <b>흐름</b> 미계약 등록: R7 V-11 → V-71 → V-72 → (V-73) → 리플릿 만들기 → (비회원: R7 V-01-2) → V-74 → V-74-2 → V-74-3 → V-75 · V-30-R · V-50-2-R<br>
+  미계약 미등록: R7 V-11 → V-79 → V-77 → V-78 → (V-73) → V-74… / V-50-2-R 「전시 추가」→ V-76 → V-77<br>
+  <b>등록</b>
+  <a href="#V-71">V-71 상세</a>
+  <a href="#V-72">V-72 기록</a>
+  <a href="#V-73">V-73 동의</a>
+  <a href="#V-74">V-74 표지</a>
+  <a href="#V-74-2">V-74-2 나의 기록</a>
+  <a href="#V-74-3">V-74-3 다음 감상</a>
+  <a href="#V-74-4">V-74-4 수정·삭제</a>
   <a href="#V-75">V-75 공유</a><br>
-  <b>미계약 미등록</b>
-  <a href="#V-76">V-76 기록 입구</a>
-  <a href="#V-77">V-77 전시 정보 입력</a>
-  <a href="#V-78">V-78 기록 편집</a>
-  <a href="#V-79">V-79 검색 결과 없음</a>
+  <b>미등록</b>
+  <a href="#V-76">V-76 입구</a>
+  <a href="#V-77">V-77 정보 입력</a>
+  <a href="#V-78">V-78 기록</a>
+  <a href="#V-79">V-79 검색 없음</a><br>
+  <b>연계</b>
+  <a href="#V-30-R">V-30-R 내 기록</a>
+  <a href="#V-50-2-R">V-50-2-R 다녀온 전시</a>
+  <a href="#V-55-R">V-55-R 내 취향</a>
+  <a href="#V-11-R">V-11-R 찾기 표식</a>
 </div>
 
-<!-- ================= 미계약 등록 ================= -->
-<div class="group">미계약 등록 기록 <small>전시 찾기 → 기록하기 → 방문일·사진·한줄평</small></div>
+<!-- ========== 미계약 등록 ========== -->
+<div class="group">미계약 등록 <small>R7 V-11 → 상세 → 단일 기록 → 3장 리플릿</small></div>
 <div class="row">
 
-<section class="scr" id="V-70"><div class="scr-h"><span class="id">V-70</span>전시 찾기 (기록형)</div>
-<div class="phone"><div class="screen"><div class="status"></div>
- <div class="body">
-  <div class="navbar"><span class="back">‹</span><h2>전시 찾기</h2></div>
-  <div class="search">전시, 갤러리, 장소 검색</div>
-  <div class="seg mt12"><div class="on">진행 중</div><div>예정</div><div>지난 전시</div></div>
-  <div class="chips mt12"><span class="chip on">가까운 순</span><span class="chip">마감 임박</span><span class="chip">지역 ▾</span></div>
-  <div class="exrow mt8"><div class="poster e1"></div><div><span class="badge">D-12</span><b>빛이 머무는 자리</b><p class="s">샘플 갤러리, 0.3km</p><p class="xs">12.1 ~ 12.21 · 관람·리플릿</p></div></div>
-  <div class="exrow"><div class="poster e3"></div><div><span class="badge">D-20</span><b>바람의 기록</b><p class="s">예시 문화공간, 5.8km</p><p class="xs">12.1 ~ 12.31 · 관람 기록</p></div></div>
-  <div class="exrow" style="border:none"><div class="poster e2"></div><div><span class="badge">새 전시</span><b>숲의 시간</b><p class="s">예시 아트스페이스, 3.4km</p><p class="xs">12.5 ~ 1.10</p></div></div>
-  <div class="card mt16" style="background:var(--soft);border:none">
-   <p class="s">찾는 전시가 없나요?</p>
-   <a class="btn soft mt8" href="#V-77" style="color:var(--ink)">직접 기록하기</a>
-  </div>
- </div>
- <div class="tabbar"></div></div></div>
-<div class="memo"><b>근거</b> R7 V-11 + 사이트 <code>/exhibitions</code>. 미계약 전시도 목록에 올리되 「비계약」뱃지는 숨김(R7 V-11 확인 권장). 부제만 「관람·리플릿」vs「관람 기록」으로 구분 가능.<br><b>다음</b> 「바람의 기록」→ <a href="#V-71">V-71</a>. 검색 실패 → <a href="#V-79">V-79</a>.<br><span class="q">확인</span> 목록에 서비스 차이를 문구로 드러낼지, 상세 CTA만으로 구분할지</div></section>
-
-<section class="scr" id="V-71"><div class="scr-h"><span class="id">V-71</span>미계약 등록 전시 상세</div>
+<section class="scr" id="V-71"><div class="scr-h"><span class="id">V-71</span>전시 상세</div>
 <div class="phone"><div class="screen"><div class="status"></div>
  <div class="body">
   <div class="navbar"><span class="back">‹</span><span class="act">♡ 공유</span></div>
@@ -337,55 +344,80 @@ a{color:inherit;text-decoration:none}
   <p class="s">예시 문화공간</p>
   <dl class="kv mt16"><dt>기간</dt><dd>2026.12.1 ~ 12.31</dd><dt>장소</dt><dd>예시 문화공간, 서울 종로구</dd><dt>관람 시간</dt><dd>11:00 ~ 18:00</dd><dt>관람료</dt><dd>무료</dd></dl>
   <div class="divider"></div>
-  <p class="p">골목과 바람의 온도를 드로잉으로 모은 전시입니다. RestArt에 전시 정보가 등록되어 있어, 방문 기록을 남길 수 있어요.</p>
-  <div class="card mt16" style="background:var(--soft);border:none">
-   <p class="s">이 전시는 현장 QR 관람·배치도·작품 인식 리플릿 대신, <b>사진과 한줄평으로 남기는 관람 기록</b>을 지원해요.</p>
-  </div>
-  <div class="sec-t"><h4>출품 작품</h4><span>둘러보기</span></div>
-  <div class="grid3">
-   <div class="art"><div class="img a6"></div><b>골목 오후</b><span class="tagline">정보만</span></div>
-   <div class="art"><div class="img a4"></div><b>바람 스케치</b><span class="tagline">정보만</span></div>
-   <div class="art"><div class="img a8"></div><b>창가</b><span class="tagline">정보만</span></div>
-  </div>
+  <p class="p">골목과 바람의 온도를 드로잉으로 모은 전시입니다.</p>
  </div>
- <div class="sticky-cta"><div class="icon-btn">♡</div><a class="btn" href="#V-72">기록하기</a></div></div></div>
-<div class="memo"><b>근거</b> 사이트 전시 상세 <code>status === "uncontracted"</code> → 「기록하기」→ <code>/record/leaflet?exhibition=</code>. 계약 상세(R7 V-12)의 「관람 시작」·배치도·온라인 전시 행 없음.<br><b>다음</b> <a href="#V-72">V-72</a>.<br><span class="q">확인</span> 출품 작품 그리드에 가격·구매를 둘지(시안은 정보만). 찜(♡) 허용 여부</div></section>
+ <div class="sticky-cta"><a class="btn" href="#V-72">기록하기</a></div></div></div>
+<div class="memo"><b>12/11 최종 결정</b> R7 V-12 골격. 배치도·온라인·출품 작품·제한 안내 없음. CTA 「기록하기」만.<br><b>다음</b> <a href="#V-72">V-72</a>.</div></section>
 
-<section class="scr" id="V-72"><div class="scr-h"><span class="id">V-72</span>기록용 리플릿 편집 (등록 전시)</div>
-<div class="phone"><div class="screen"><div class="status"></div>
- <div class="body">
-  <div class="navbar"><span class="back">‹</span><h2>관람 기록</h2></div>
-  <div class="h2">바람의 기록</div>
-  <p class="s mt4">예시 문화공간</p>
-  <p class="xs mt4">2026.12.1 ~ 12.31</p>
-  <div class="field mt20">
-   <label>방문 날짜</label>
-   <div class="input filled">2026.12.11</div>
-  </div>
-  <div class="mt20">
-   <p class="b" style="font-size:13.5px">사진</p>
-   <p class="s mt4">업로드한 사진은 관람 기록에만 남고, 체류 시간과 갤러리 리포트에는 쓰이지 않아요.</p>
-   <a class="btn line mt12" href="#V-73">사진 올리기</a>
-   <div class="photo-list">
-    <div class="photo-row"><div class="thumb a6"></div><div class="meta"><b>업로드 사진</b><p class="xs mt4">12.11 14:20</p></div><span class="xs" style="font-weight:700">빼기</span></div>
-    <div class="photo-row"><div class="thumb a4"></div><div class="meta"><b>업로드 사진</b><p class="xs mt4">12.11 14:22</p></div><span class="xs" style="font-weight:700">빼기</span></div>
+<section class="scr trio" id="V-72"><div class="scr-h"><span class="id">V-72</span>기록 (등록 전시)</div>
+<div class="phones">
+ <div>
+  <div class="cap">입력 전</div>
+  <div class="phone"><div class="screen"><div class="status"></div>
+   <div class="body">
+    <div class="navbar"><span class="back">‹</span><h2>관람 기록</h2></div>
+    <div class="h2">바람의 기록</div>
+    <p class="s mt4">예시 문화공간</p>
+    <p class="xs mt4">2026.12.1 ~ 12.31</p>
+    <div class="field mt20"><label>방문 날짜</label><div class="input filled">2026.12.11</div></div>
+    <div class="mt20"><p class="b" style="font-size:13.5px">사진</p><a class="btn line mt12" href="#V-73">사진 올리기</a></div>
+    <div class="field"><label>전시 분위기</label>
+     <div class="mood-scroll mt8"><span class="chip">밝은</span><span class="chip">감각적인</span><span class="chip">경이로운</span><span class="chip">사색적인</span><span class="chip">강렬한</span><span class="chip">다정한</span></div>
+    </div>
+    <div class="field"><label>한줄평</label><div class="input">한 줄로 남겨 보세요</div></div>
    </div>
-  </div>
-  <div class="field">
-   <label>한줄평</label>
-   <div class="input filled">골목 바람이 그림보다 먼저 기억나요.</div>
-  </div>
-  <div class="btns mt24"><a class="btn" href="#V-74">저장</a><a class="btn line" href="#V-75">공유</a></div>
- </div></div></div>
-<div class="memo"><b>근거</b> 사이트 <code>app/record/leaflet/page.tsx</code>. 전시 메타는 DB에서 채워 <b>읽기 전용</b>. <code>Leaflet.kind: "record"</code>, <code>exhibitionId</code> 있음.<br><b>다음</b> 첫 업로드 시 <a href="#V-73">V-73</a> · 저장 <a href="#V-74">V-74</a> · 공유 <a href="#V-75">V-75</a>.<br><span class="q">확인</span> 비회원 기록 보관 기간(사이트 V-14 메모: 미정). 감성 선택·작품 매칭은 두지 않음</div></section>
+   <div class="sticky-cta"><a class="btn" href="#V-74">리플릿 만들기</a></div></div></div>
+ </div>
+ <div>
+  <div class="cap">사진·분위기·한줄평</div>
+  <div class="phone"><div class="screen"><div class="status"></div>
+   <div class="body">
+    <div class="navbar"><span class="back">‹</span><h2>관람 기록</h2></div>
+    <div class="h2">바람의 기록</div>
+    <p class="s mt4">예시 문화공간</p>
+    <p class="xs mt4">2026.12.1 ~ 12.31</p>
+    <div class="field mt20"><label>방문 날짜</label><div class="input filled">2026.12.11</div></div>
+    <div class="mt20"><p class="b" style="font-size:13.5px">사진</p><a class="btn line mt12" href="#V-73">사진 올리기</a>
+     <div class="photo-list">
+      <div class="photo-row"><div class="thumb a6"></div><div class="meta"><b>업로드 사진</b><p class="xs mt4">12.11 14:20</p></div><span class="xs" style="font-weight:700">빼기</span></div>
+      <div class="photo-row"><div class="thumb a4"></div><div class="meta"><b>업로드 사진</b><p class="xs mt4">12.11 14:22</p></div><span class="xs" style="font-weight:700">빼기</span></div>
+     </div>
+    </div>
+    <div class="field"><label>전시 분위기</label>
+     <div class="mood-scroll mt8"><span class="chip">밝은</span><span class="chip">감각적인</span><span class="chip">경이로운</span><span class="chip on">사색적인</span><span class="chip">강렬한</span><span class="chip">다정한</span></div>
+    </div>
+    <div class="field"><label>한줄평</label><div class="input filled">골목 바람이 그림보다 먼저 기억나요.</div></div>
+   </div>
+   <div class="sticky-cta"><a class="btn" href="#V-74">리플릿 만들기</a></div></div></div>
+ </div>
+ <div>
+  <div class="cap">방문일 기간 밖</div>
+  <div class="phone"><div class="screen"><div class="status"></div>
+   <div class="body">
+    <div class="navbar"><span class="back">‹</span><h2>관람 기록</h2></div>
+    <div class="h2">바람의 기록</div>
+    <p class="s mt4">예시 문화공간</p>
+    <p class="xs mt4">2026.12.1 ~ 12.31</p>
+    <div class="field mt20"><label>방문 날짜</label><div class="input filled">2027.01.05</div>
+     <p class="xs mt8" style="color:#9A4A1E">방문 날짜가 전시 기간 밖이에요.</p>
+    </div>
+    <div class="mt20"><p class="b" style="font-size:13.5px">사진</p><a class="btn line mt12" href="#V-73">사진 올리기</a></div>
+    <div class="field"><label>전시 분위기</label>
+     <div class="mood-scroll mt8"><span class="chip">밝은</span><span class="chip">감각적인</span><span class="chip">경이로운</span><span class="chip">사색적인</span><span class="chip">강렬한</span><span class="chip">다정한</span></div>
+    </div>
+    <div class="field"><label>한줄평</label><div class="input">한 줄로 남겨 보세요</div></div>
+   </div>
+   <div class="sticky-cta"><a class="btn" href="#V-74">리플릿 만들기</a></div></div></div>
+ </div>
+</div>
+<div class="memo"><b>12/11 최종 결정</b> 단일 기록 화면. 사진별 감성 없음. 전시 분위기 6종 중 0~1개. 「리플릿 만들기」→ V-74. 비회원이면 R7 V-01-2 후 V-74. 저장은 V-30·V-50-2(→ <a href="#V-30-R">V-30-R</a>, <a href="#V-50-2-R">V-50-2-R</a>). 기간 밖이어도 만들기 가능.</div></section>
 
-<section class="scr" id="V-73"><div class="scr-h"><span class="id">V-73</span>사진 업로드 동의 (공통)</div>
+<section class="scr" id="V-73"><div class="scr-h"><span class="id">V-73</span>사진 업로드 동의</div>
 <div class="phone"><div class="screen"><div class="status"></div>
  <div class="body" style="opacity:.35">
   <div class="navbar"><span class="back">‹</span><h2>관람 기록</h2></div>
   <div class="h2">바람의 기록</div>
-  <div class="field mt20"><label>방문 날짜</label><div class="input filled">2026.12.11</div></div>
-  <a class="btn line mt16">사진 올리기</a>
+  <a class="btn line mt24">사진 올리기</a>
  </div>
  <div class="dim"></div>
  <div class="sheet">
@@ -395,41 +427,147 @@ a{color:inherit;text-decoration:none}
   <a class="btn mt20">동의</a>
   <a class="btn line mt8">취소</a>
  </div></div></div>
-<div class="memo"><b>근거</b> 사이트 기록 리플릿 업로드 consent. V-72·V-78 공통. 계약 관람의 입장 전 동의(R7 V-16)와 <b>별개</b> — 탐색이 아니라 업로드 순간에만.<br><span class="q">확인</span> 한 번 동의하면 이후 업로드는 묻지 않음(사이트 <code>uploadConsent</code>와 동일 가정)</div></section>
+<div class="memo"><b>12/11 최종 결정</b> V-72·V-78 공통. 첫 업로드 때만.</div></section>
 
-<section class="scr" id="V-74"><div class="scr-h"><span class="id">V-74</span>기록 저장 완료</div>
+</div>
+
+<!-- ========== 기록 리플릿 3장 ========== -->
+<div class="group">기록 리플릿 3장 <small>표지 · 나의 기록 · 다음 감상</small></div>
+<div class="row">
+
+<section class="scr trio" id="V-74"><div class="scr-h"><span class="id">V-74</span>표지</div>
+<div class="phones">
+ <div>
+  <div class="cap">미계약 등록</div>
+  <div class="phone"><div class="screen"><div class="status"></div>
+   <div class="body">
+    <div class="navbar"><span class="back">‹</span><h2>리플릿</h2><span class="act"><a href="#V-75">공유</a> · <a href="#V-74-4">⋯</a></span></div>
+    <div class="lf warm">
+     <div class="top"><b>RestArt</b><span>2026.12.11</span></div>
+     <div class="frame a6" style="height:46%;margin-top:12px"></div>
+     <p style="font-size:14px;font-weight:700;margin-top:16px">바람의 기록</p>
+     <p class="sub" style="font-size:12px;margin-top:3px">예시 문화공간, 서울 종로구</p>
+     <p class="sub" style="font-size:12px;margin-top:2px">2026.12.11</p>
+     <div style="margin-top:10px"><span class="chip on" style="padding:4px 10px">사색적인</span></div>
+     <p class="sub" style="font-size:12px;margin-top:10px">사진 2장</p>
+     <div class="dots5"><i class="on"></i><i></i><i></i></div>
+    </div>
+   </div></div></div>
+ </div>
+ <div>
+  <div class="cap">미등록 예시 (사진 있음)</div>
+  <div class="phone"><div class="screen"><div class="status"></div>
+   <div class="body">
+    <div class="navbar"><span class="back">‹</span><h2>리플릿</h2><span class="act">공유</span></div>
+    <div class="lf warm">
+     <div class="top"><b>RestArt</b><span>2026.12.11</span></div>
+     <div class="frame a9" style="height:46%;margin-top:12px"></div>
+     <p style="font-size:14px;font-weight:700;margin-top:16px">골목 작은 전시</p>
+     <p class="sub" style="font-size:12px;margin-top:3px">서울 종로구 ○○로 12</p>
+     <p class="sub" style="font-size:12px;margin-top:2px">2026.12.11</p>
+     <div style="margin-top:10px"><span class="chip on" style="padding:4px 10px">다정한</span></div>
+     <p class="sub" style="font-size:12px;margin-top:10px">사진 1장</p>
+     <div class="dots5"><i class="on"></i><i></i><i></i></div>
+    </div>
+   </div></div></div>
+ </div>
+ <div>
+  <div class="cap">미등록 · 사진 없음</div>
+  <div class="phone"><div class="screen"><div class="status"></div>
+   <div class="body">
+    <div class="navbar"><span class="back">‹</span><h2>리플릿</h2><span class="act">공유</span></div>
+    <div class="lf warm">
+     <div class="top"><b>RestArt</b><span>2026.12.11</span></div>
+     <div class="cover-blank" style="height:46%;margin-top:12px;border-radius:4px"><div class="h2" style="text-align:center;padding:12px">골목 작은 전시</div></div>
+     <p style="font-size:14px;font-weight:700;margin-top:16px">골목 작은 전시</p>
+     <p class="sub" style="font-size:12px;margin-top:3px">서울 종로구 ○○로 12</p>
+     <p class="sub" style="font-size:12px;margin-top:2px">2026.12.11</p>
+     <p class="sub" style="font-size:12px;margin-top:10px">사진 0장</p>
+     <div class="dots5"><i class="on"></i><i></i><i></i></div>
+    </div>
+   </div></div></div>
+ </div>
+</div>
+<div class="memo"><b>12/11 최종 결정</b> 웜 화이트 `.lf.warm`, 점 3개. 유형명·안내 문구 없음. 분위기 미선택 시 칩 숨김(세 번째 폰). 등록은 첫 사진 없으면 포스터. 미등록 2·3장은 V-74-2·V-74-3과 같음.</div></section>
+
+<section class="scr" id="V-74-2"><div class="scr-h"><span class="id">V-74-2</span>나의 기록</div>
 <div class="phone"><div class="screen"><div class="status"></div>
  <div class="body">
-  <div class="navbar"><span class="back">‹</span><h2>저장됨</h2></div>
-  <p class="s">관람 기록이 저장되었어요. 계약 전시의 5장 리플릿과는 다른, 가벼운 기록용 리플릿이에요.</p>
-  <div class="lf record mt16" style="aspect-ratio:auto;min-height:360px">
-   <div class="top"><b>RestArt</b><span>기록</span></div>
-   <div class="rule"></div>
-   <p class="sub" style="font-size:12px">2026.12.11</p>
-   <div class="big mt8" style="font-size:26px">바람의<br>기록</div>
-   <p class="sub mt12" style="font-size:12px">예시 문화공간</p>
-   <p class="sub mt4" style="font-size:12px">사진 2장 · 한줄평 있음</p>
-   <div class="frame a6" style="height:120px;margin-top:14px"></div>
-   <div class="dots5"><i class="on"></i></div>
+  <div class="navbar"><span class="back">‹</span><h2>리플릿</h2><span class="act"><a href="#V-75">공유</a></span></div>
+  <div class="lf warm">
+   <div class="ttl">나의 기록<span>사진 2장</span></div>
+   <div class="frame a6" style="height:42%;margin-top:12px"></div>
+   <div style="display:flex;gap:5px;margin-top:12px">
+    <div style="flex:1"><div class="frame a6" style="height:40px;outline:2px solid var(--ink);outline-offset:1px"></div></div>
+    <div style="flex:1"><div class="frame a4" style="height:40px"></div></div>
+   </div>
+   <div style="margin-top:14px;border-left:2px solid var(--line);padding-left:10px">
+    <p style="font-family:var(--head);font-size:14px">골목 바람이 그림보다 먼저 기억나요.</p>
+   </div>
+   <div class="dots5"><i></i><i class="on"></i><i></i></div>
   </div>
-  <a class="btn mt20">내 기록에서 보기</a>
-  <a class="btn line mt8" href="#V-75">공유</a>
  </div></div></div>
-<div class="memo"><b>근거</b> 기록 리플릿 저장 후 상태. R7 V-21·V-31(사후 5카드)과 구분 — 표지 1장·사진 수·한줄평 요약만.<br><span class="q">확인</span> 「내 기록」이 R7 V-30인지 사이트 마이룸 archive인지. 비회원 저장 유도(가입) 시점</div></section>
+<div class="memo"><b>12/11 최종 결정</b> 사진+한줄평만. 작품명·작가·문의·관심·사진별 감성 없음. 한줄평 없으면 영역 숨김.</div></section>
 
-<section class="scr" id="V-75"><div class="scr-h"><span class="id">V-75</span>기록 공유</div>
+<section class="scr" id="V-74-3"><div class="scr-h"><span class="id">V-74-3</span>다음 감상</div>
+<div class="phone"><div class="screen"><div class="status"></div>
+ <div class="body">
+  <div class="navbar"><span class="back">‹</span><h2>리플릿</h2><span class="act"><a href="#V-75">공유</a></span></div>
+  <div class="lf warm">
+   <div class="ttl">다음 감상</div>
+   <p class="sub" style="font-size:11px;margin-top:12px">다음 전시</p>
+   <div class="exrow" style="border:none;padding:8px 0">
+    <div class="poster e1" style="width:72px;height:96px"></div>
+    <div>
+     <b style="font-size:15px">빛이 머무는 자리</b>
+     <p class="s">샘플 갤러리, 0.3km</p>
+     <p class="xs">12.1 ~ 12.21</p>
+     <p class="meta-quiet mt8">작품 정보 · 나의 색 · 관람 유형</p>
+    </div>
+   </div>
+   <div class="rule"></div>
+   <p style="font-size:12px;font-weight:700">나의 누적 <span class="sub" style="font-weight:400">전시 2곳 기준</span></p>
+   <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
+    <span class="chip on" style="padding:4px 10px">사색적인 2</span>
+    <span class="chip" style="padding:4px 10px">다정한 1</span>
+   </div>
+   <a class="lbtn main" style="margin-top:14px" href="#V-30-R">마이에 저장</a>
+   <a class="lbtn" style="margin-top:6px" href="#V-75">공유하기</a>
+   <div class="dots5"><i></i><i></i><i class="on"></i></div>
+  </div>
+ </div></div></div>
+<div class="memo"><b>12/11 최종 결정</b> 근처 계약 전시 카드 1 + 속성 한 줄. 누적은 전시 분위기 상위 2. 판매 추천·샘플 리플릿 미리보기·홍보 문구 없음.</div></section>
+
+<section class="scr" id="V-74-4"><div class="scr-h"><span class="id">V-74-4</span>수정 · 삭제</div>
 <div class="phone"><div class="screen"><div class="status"></div>
  <div class="body" style="opacity:.35">
-  <div class="navbar"><span class="back">‹</span><h2>저장됨</h2></div>
-  <div class="imgph e3" style="height:280px;border-radius:var(--r)"></div>
+  <div class="navbar"><span class="back">‹</span><h2>리플릿</h2><span class="act">⋯</span></div>
+  <div class="lf warm" style="min-height:280px"></div>
  </div>
  <div class="dim"></div>
  <div class="sheet">
   <div class="grab"></div>
-  <div class="h3">관람 기록 공유</div>
-  <p class="s mt8">한 장 요약만 공유해요. 사후 리플릿 5장 묶음과는 달라요.</p>
-  <div class="hscroll mt16" style="gap:10px">
-   <div style="min-width:120px"><div class="imgph e3" style="height:160px;border:2px solid #1C1B1A"></div><p class="xs center mt4" style="color:#1C1B1A;font-weight:700">한 장 요약</p></div>
+  <div class="list" style="border:none">
+   <a class="li" href="#V-72"><span class="grow"><b style="font-size:15px">수정</b></span><span class="arr">›</span></a>
+   <div class="li" style="border:none"><span class="grow"><b style="font-size:15px;color:#9A4A1E">삭제</b></span></div>
+  </div>
+  <p class="xs mt12">삭제 확인은 R7 V-30-4와 같은 형식.</p>
+ </div></div></div>
+<div class="memo"><b>12/11 최종 결정</b> ⋯ → 수정(V-72/V-78 입력값 유지) · 삭제(R7 V-30-4 확인).</div></section>
+
+<section class="scr" id="V-75"><div class="scr-h"><span class="id">V-75</span>공유</div>
+<div class="phone"><div class="screen"><div class="status"></div>
+ <div class="body" style="opacity:.35"><div class="navbar"><span class="back">‹</span><h2>리플릿</h2></div><div class="imgph e3" style="height:260px;border-radius:var(--r)"></div></div>
+ <div class="dim"></div>
+ <div class="sheet">
+  <div class="grab"></div>
+  <div class="h3">리플릿 공유</div>
+  <div class="li" style="border:none;padding:8px 0"><span class="grow">사진 포함</span><div class="toggle"></div></div>
+  <p class="xs">기본 꺼짐 · 아래는 사진 자리 없이 미리보기</p>
+  <div class="hscroll mt12" style="gap:10px">
+   <div style="min-width:88px"><div class="cover-blank" style="height:140px;border-radius:6px;border:2px solid #1C1B1A"><span class="xs">1</span></div><p class="xs center mt4">표지</p></div>
+   <div style="min-width:88px"><div class="cover-blank" style="height:140px;border-radius:6px"><span class="xs">2</span></div><p class="xs center mt4">나의 기록</p></div>
+   <div style="min-width:88px"><div class="cover-blank" style="height:140px;border-radius:6px"><span class="xs">3</span></div><p class="xs center mt4">다음 감상</p></div>
   </div>
   <div class="grid3 mt20 center" style="font-size:12px">
    <div><div class="icon-btn" style="margin:0 auto 6px">↓</div>이미지 저장</div>
@@ -437,107 +575,206 @@ a{color:inherit;text-decoration:none}
    <div><div class="icon-btn" style="margin:0 auto 6px">↗</div>메신저</div>
   </div>
  </div></div></div>
-<div class="memo"><b>근거</b> 사이트 <code>/leaflets/.../share</code> + R7 V-33 축소. 기록형은 「한 장 요약」만(카드 5장·전체 링크 옵션 없음).<br><span class="q">확인</span> 공유 템플릿 디자인(R7과 별도). 수신자 화면은 계약 V-34와 맞출지</div></section>
+<div class="memo"><b>12/11 최종 결정</b> 3장 미리보기. 「사진 포함」토글 기본 꺼짐.</div></section>
 
 </div>
 
-<!-- ================= 미계약 미등록 ================= -->
-<div class="group">미계약 미등록 기록 <small>직접 입력 → 사진·한줄평 · exhibitionId 없음</small></div>
+<!-- ========== 미등록 ========== -->
+<div class="group">미계약 미등록 <small>직접 입력 · 동일 3장 템플릿</small></div>
 <div class="row">
 
-<section class="scr" id="V-76"><div class="scr-h"><span class="id">V-76</span>미등록 기록 입구</div>
+<section class="scr" id="V-76"><div class="scr-h"><span class="id">V-76</span>기록 입구</div>
 <div class="phone"><div class="screen"><div class="status"></div>
  <div class="body">
   <div class="navbar"><span class="back">‹</span><h2>관람 기록</h2></div>
   <div class="empty">
    <div class="h2">남기고 싶은 전시가<br>목록에 없나요?</div>
-   <p class="s mt12">전시 이름과 장소를 직접 적은 뒤,<br>찍은 사진을 올려 관람 기록을 만들 수 있어요.</p>
   </div>
   <a class="btn" href="#V-77">전시 정보 직접 입력</a>
-  <a class="btn line mt8" href="#V-70">전시 찾아보기</a>
+  <a class="btn line mt8" href="#V-11-R">전시 찾아보기</a>
  </div></div></div>
-<div class="memo"><b>근거</b> 사이트 <code>/record/leaflet</code> 빈 상태(전시 찾기·직접 입력) + UF-03. 만료 QR 우회(「미등록 전시 등록하기」)도 여기로 올 수 있음.<br><b>다음</b> <a href="#V-77">V-77</a> 또는 <a href="#V-70">V-70</a>.<br><span class="q">확인</span> 홈·마이에서 이 입구를 상시 노출할지</div></section>
+<div class="memo"><b>12/11 최종 결정</b> 제목+버튼 2개만. 찾아보기 → R7 V-11(확인용 <a href="#V-11-R">V-11-R</a>).</div></section>
 
-<section class="scr" id="V-77"><div class="scr-h"><span class="id">V-77</span>전시 정보 입력</div>
-<div class="phone"><div class="screen"><div class="status"></div>
- <div class="body">
-  <div class="navbar"><span class="back">‹</span><h2>전시 정보</h2></div>
-  <p class="s">목록에 없는 전시를 직접 적어 주세요.</p>
-  <div class="field mt16">
-   <label>전시 이름</label>
-   <div class="input filled">골목 작은 전시</div>
-  </div>
-  <div class="field">
-   <label>장소</label>
-   <div class="input filled">서울 종로구 ○○로 12</div>
-  </div>
-  <div class="field">
-   <label>시작</label>
-   <div class="input filled">2026.12.01</div>
-  </div>
-  <div class="field">
-   <label>종료</label>
-   <div class="input filled">2026.12.20</div>
-  </div>
-  <p class="xs mt12" style="color:#9A4A1E">예: 종료가 시작보다 이르면 「기간을 다시 확인해 주세요.」</p>
-  <a class="btn mt24" href="#V-78">다음</a>
- </div></div></div>
-<div class="memo"><b>근거</b> 사이트 <code>app/record/new/page.tsx</code> (V-13). <code>unregisteredTitle/Venue/Start/End</code>, <code>exhibitionId: null</code>.<br><b>다음</b> <a href="#V-78">V-78</a>.<br><span class="q">확인</span> 입력 항목은 가안(이름·장소·기간만). 추가 필드(주최, 티켓 등) 미정</div></section>
+<section class="scr trio" id="V-77"><div class="scr-h"><span class="id">V-77</span>전시 정보 입력</div>
+<div class="phones">
+ <div>
+  <div class="cap">기본</div>
+  <div class="phone"><div class="screen"><div class="status"></div>
+   <div class="body">
+    <div class="navbar"><span class="back">‹</span><h2>전시 정보</h2></div>
+    <div class="field mt8"><label>전시 이름</label><div class="input filled">골목 작은 전시</div></div>
+    <div class="field"><label>장소</label><div class="input filled">서울 종로구 ○○로 12</div></div>
+    <div class="field"><label>시작</label><div class="input">선택</div></div>
+    <div class="field"><label>종료</label><div class="input">선택</div></div>
+    <a class="btn mt24" href="#V-78">다음</a>
+   </div></div></div>
+ </div>
+ <div>
+  <div class="cap">이 전시인가요?</div>
+  <div class="phone"><div class="screen"><div class="status"></div>
+   <div class="body">
+    <div class="navbar"><span class="back">‹</span><h2>전시 정보</h2></div>
+    <div class="field mt8"><label>전시 이름</label><div class="input filled">바람의 기록</div></div>
+    <p class="xs mt12" style="font-weight:700">이 전시인가요?</p>
+    <a class="exrow mt8" href="#V-71" style="border:none;padding-top:8px">
+     <div class="poster e3"></div>
+     <div><b>바람의 기록</b><p class="s">예시 문화공간</p><p class="xs">12.1 ~ 12.31</p></div>
+    </a>
+    <div class="field"><label>장소</label><div class="input">장소</div></div>
+    <div class="field"><label>시작</label><div class="input">선택</div></div>
+    <div class="field"><label>종료</label><div class="input">선택</div></div>
+    <a class="btn mt16" href="#V-78">다음</a>
+   </div></div></div>
+ </div>
+ <div>
+  <div class="cap">기간 오류</div>
+  <div class="phone"><div class="screen"><div class="status"></div>
+   <div class="body">
+    <div class="navbar"><span class="back">‹</span><h2>전시 정보</h2></div>
+    <div class="field mt8"><label>전시 이름</label><div class="input filled">골목 작은 전시</div></div>
+    <div class="field"><label>장소</label><div class="input filled">서울 종로구 ○○로 12</div></div>
+    <div class="field"><label>시작</label><div class="input filled">2026.12.20</div></div>
+    <div class="field"><label>종료</label><div class="input filled">2026.12.01</div>
+     <p class="xs mt8" style="color:#9A4A1E">기간을 다시 확인해 주세요.</p>
+    </div>
+    <a class="btn mt24" style="opacity:.45">다음</a>
+   </div></div></div>
+ </div>
+</div>
+<div class="memo"><b>12/11 최종 결정</b> 이름·장소 필수, 기간 선택. 「이 전시인가요?」→ V-71. 진입: V-79, V-50-2-R 「전시 추가」, 만료 QR 「미등록 전시 등록하기」.</div></section>
 
-<section class="scr" id="V-78"><div class="scr-h"><span class="id">V-78</span>기록용 리플릿 편집 (미등록)</div>
-<div class="phone"><div class="screen"><div class="status"></div>
- <div class="body">
-  <div class="navbar"><span class="back">‹</span><h2>관람 기록</h2></div>
-  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
-   <div>
-    <div class="h2">골목 작은 전시</div>
-    <p class="s mt4">서울 종로구 ○○로 12</p>
-    <p class="xs mt4">2026.12.1 ~ 12.20</p>
+<section class="scr trio" id="V-78"><div class="scr-h"><span class="id">V-78</span>기록 (미등록)</div>
+<div class="phones">
+ <div>
+  <div class="cap">입력 있음</div>
+  <div class="phone"><div class="screen"><div class="status"></div>
+   <div class="body">
+    <div class="navbar"><span class="back">‹</span><h2>관람 기록</h2></div>
+    <div style="display:flex;justify-content:space-between;gap:8px">
+     <div><div class="h2">골목 작은 전시</div><p class="s mt4">서울 종로구 ○○로 12</p><p class="xs mt4">2026.12.1 ~ 12.20</p></div>
+     <a class="xs" href="#V-77" style="font-weight:700;margin-top:4px">정보 수정</a>
+    </div>
+    <div class="field mt20"><label>방문 날짜</label><div class="input filled">2026.12.11</div></div>
+    <div class="mt20"><p class="b" style="font-size:13.5px">사진</p><a class="btn line mt12" href="#V-73">사진 올리기</a>
+     <div class="photo-list"><div class="photo-row"><div class="thumb a9"></div><div class="meta"><b>업로드 사진</b><p class="xs mt4">12.11 16:02</p></div><span class="xs" style="font-weight:700">빼기</span></div></div>
+    </div>
+    <div class="field"><label>전시 분위기</label>
+     <div class="mood-scroll mt8"><span class="chip">밝은</span><span class="chip">감각적인</span><span class="chip">경이로운</span><span class="chip">사색적인</span><span class="chip">강렬한</span><span class="chip on">다정한</span></div>
+    </div>
+    <div class="field"><label>한줄평</label><div class="input">한 줄로 남겨 보세요</div></div>
    </div>
-   <a class="xs" href="#V-77" style="font-weight:700;flex:none;margin-top:4px">정보 수정</a>
-  </div>
-  <div class="field mt20">
-   <label>방문 날짜</label>
-   <div class="input filled">2026.12.11</div>
-  </div>
-  <p class="xs mt8" style="color:#9A4A1E;display:none">방문 날짜가 전시 기간 밖입니다. <!-- 가안: 기간 밖일 때 표시 --></p>
-  <div class="mt20">
-   <p class="b" style="font-size:13.5px">사진</p>
-   <p class="s mt4">업로드한 사진은 관람 기록에만 남고, 체류·리포트에는 쓰이지 않아요.</p>
-   <a class="btn line mt12" href="#V-73">사진 올리기</a>
-   <div class="photo-list">
-    <div class="photo-row"><div class="thumb a9"></div><div class="meta"><b>업로드 사진</b><p class="xs mt4">12.11 16:02</p></div><span class="xs" style="font-weight:700">빼기</span></div>
+   <div class="sticky-cta"><a class="btn" href="#V-74">리플릿 만들기</a></div></div></div>
+ </div>
+ <div>
+  <div class="cap">방문일 기간 밖</div>
+  <div class="phone"><div class="screen"><div class="status"></div>
+   <div class="body">
+    <div class="navbar"><span class="back">‹</span><h2>관람 기록</h2></div>
+    <div style="display:flex;justify-content:space-between;gap:8px">
+     <div><div class="h2">골목 작은 전시</div><p class="s mt4">서울 종로구 ○○로 12</p><p class="xs mt4">2026.12.1 ~ 12.20</p></div>
+     <a class="xs" href="#V-77" style="font-weight:700;margin-top:4px">정보 수정</a>
+    </div>
+    <div class="field mt20"><label>방문 날짜</label><div class="input filled">2027.01.05</div>
+     <p class="xs mt8" style="color:#9A4A1E">방문 날짜가 전시 기간 밖이에요.</p>
+    </div>
+    <div class="mt20"><p class="b" style="font-size:13.5px">사진</p><a class="btn line mt12" href="#V-73">사진 올리기</a></div>
+    <div class="field"><label>전시 분위기</label>
+     <div class="mood-scroll mt8"><span class="chip">밝은</span><span class="chip">감각적인</span><span class="chip">경이로운</span><span class="chip">사색적인</span><span class="chip">강렬한</span><span class="chip">다정한</span></div>
+    </div>
+    <div class="field"><label>한줄평</label><div class="input">한 줄로 남겨 보세요</div></div>
    </div>
-  </div>
-  <div class="field">
-   <label>한줄평</label>
-   <div class="input">한 줄로 남겨 보세요 (선택)</div>
-  </div>
-  <div class="btns mt24"><a class="btn" href="#V-74">저장</a><a class="btn line" href="#V-75">공유</a></div>
- </div></div></div>
-<div class="memo"><b>근거</b> V-72와 동일 골격. 메타는 사용자 입력값이며 「정보 수정」→ V-77. 업로드 동의는 <a href="#V-73">V-73</a> 공통. 저장·공유는 V-74·V-75(표지 제목만 「골목 작은 전시」로 바뀜).<br><span class="q">확인</span> 기간 밖 방문일 경고만 할지, 저장을 막을지</div></section>
+   <div class="sticky-cta"><a class="btn" href="#V-74">리플릿 만들기</a></div></div></div>
+ </div>
+</div>
+<div class="memo"><b>12/11 최종 결정</b> V-72와 동일 골격. 「정보 수정」→ V-77. 결과 템플릿은 V-74~V-74-3과 동일.</div></section>
 
 <section class="scr" id="V-79"><div class="scr-h"><span class="id">V-79</span>검색 결과 없음</div>
 <div class="phone"><div class="screen"><div class="status"></div>
  <div class="body">
   <div class="navbar"><span class="back">‹</span><h2>전시 찾기</h2></div>
   <div class="search" style="color:var(--text)">골목 작은</div>
-  <div class="empty" style="padding-top:64px">
+  <div class="empty" style="padding-top:72px">
    <div class="h2">찾는 전시가<br>없습니다</div>
-   <p class="s mt12">이름을 바꿔 검색하거나,<br>직접 적어 관람 기록을 만들 수 있어요.</p>
   </div>
   <a class="btn" href="#V-77">직접 기록하기</a>
-  <a class="btn line mt8" href="#V-70">검색어 지우기</a>
+  <a class="btn line mt8" href="#V-11-R">검색어 지우기</a>
  </div></div></div>
-<div class="memo"><b>근거</b> 사이트 <code>/exhibitions</code> 검색 실패 시 「찾는 전시가 없습니다」→ <code>/record/new</code>. V-70과 이어지는 빈 결과 상태.<br><b>다음</b> <a href="#V-77">V-77</a>.<br><span class="q">확인</span> 오타 제안·유사 전시 추천을 둘지(시안은 단순 CTA만)</div></section>
+<div class="memo"><b>12/11 최종 결정</b> 제목+버튼 2개만. R7 V-11 검색 실패 상태.</div></section>
+
+</div>
+
+<!-- ========== 연계 ========== -->
+<div class="group">저장 · 마이 · 호기심 유발 <small>R7 원본 수정 없음 · -R 확인용</small></div>
+<div class="row">
+
+<section class="scr" id="V-30-R"><div class="scr-h"><span class="id">V-30-R</span>내 기록 (연계)</div>
+<div class="phone"><div class="screen"><div class="status"></div>
+ <div class="body">
+  <div class="appbar"><div class="h2">내 기록</div></div>
+  <div class="card" style="display:flex;justify-content:space-around;text-align:center"><div><b style="font-size:20px">8</b><p class="xs">리플릿</p></div><div><b style="font-size:20px">52</b><p class="xs">기록한 작품</p></div><div><b style="font-size:20px">사색</b><p class="xs">전시 분위기</p></div></div>
+  <div class="tabs-line mt16"><div class="on">리플릿</div><div>사전 리플릿</div></div>
+  <div class="grid2 mt16">
+   <a href="#V-74"><div class="imgph e3" style="height:200px;border:1px solid var(--line)"></div><b style="font-size:13.5px;display:block;margin-top:6px">바람의 기록</b><p class="xs">12.11, 사색적인</p></a>
+   <div><div class="imgph e1" style="height:200px"></div><b style="font-size:13.5px;display:block;margin-top:6px">빛이 머무는 자리</b><p class="xs">12.7, 설렘 탐험가</p></div>
+  </div>
+ </div>
+ <div class="tabbar"></div></div></div>
+<div class="memo"><b>12/11 최종 결정</b> 기록 리플릿이 같은 목록에 쌓임. 계약/미계약 구분 표시 없음. R7 V-30 원본 미수정.</div></section>
+
+<section class="scr" id="V-50-2-R"><div class="scr-h"><span class="id">V-50-2-R</span>다녀온 전시 (연계)</div>
+<div class="phone"><div class="screen"><div class="status"></div>
+ <div class="body">
+  <div class="navbar"><span class="back">‹</span><h2>다녀온 전시</h2><span class="act"><a href="#V-76">전시 추가</a></span></div>
+  <div class="seg"><div class="on">전체 11</div><div>오프라인 8</div><div>온라인 3</div></div>
+  <div class="list mt12">
+   <a class="li" href="#V-74"><div class="imgph e3" style="width:48px;height:60px"></div><span class="grow"><b style="font-size:14px">바람의 기록</b><br><span class="xs">예시 문화공간, 12.11</span><br><span class="badge line mt4">리플릿</span></span><span class="arr">›</span></a>
+   <div class="li"><div class="imgph e1" style="width:48px;height:60px"></div><span class="grow"><b style="font-size:14px">빛이 머무는 자리</b><br><span class="xs">샘플 갤러리, 12.7</span><br><span class="badge line mt4">리플릿</span></span><span class="arr">›</span></div>
+  </div>
+ </div>
+ <div class="tabbar"></div></div></div>
+<div class="memo"><b>12/11 최종 결정</b> 「전시 추가」→ V-76/V-77. R7 V-50-2에 반영 필요(원본 미수정).</div></section>
+
+<section class="scr" id="V-55-R"><div class="scr-h"><span class="id">V-55-R</span>내 취향 (연계)</div>
+<div class="phone"><div class="screen"><div class="status"></div>
+ <div class="body">
+  <div class="navbar"><span class="back">‹</span><h2>내 취향</h2></div>
+  <div class="sec-t" style="margin-top:4px"><h4>전시 분위기</h4></div>
+  <div class="chips"><span class="chip on">사색적인 2</span><span class="chip">다정한 1</span></div>
+  <div class="sec-t"><h4>나의 관람 유형</h4></div>
+  <p class="s">리플릿 지원 전시를 다녀오면 열려요</p>
+  <div class="exrow mt12" style="border:none">
+   <div class="poster e1"></div>
+   <div>
+    <b>빛이 머무는 자리</b>
+    <p class="s">샘플 갤러리, 0.3km</p>
+    <p class="xs">12.1 ~ 12.21</p>
+    <p class="meta-quiet mt4">작품 정보 · 나의 색 · 관람 유형</p>
+   </div>
+  </div>
+ </div></div></div>
+<div class="memo"><b>12/11 최종 결정</b> 분위기는 쌓임. 관람 유형 빈 상태 문구 + 근처 계약 전시(→ R7 V-12). R7 V-55 반영 필요(원본 미수정).</div></section>
+
+<section class="scr" id="V-11-R"><div class="scr-h"><span class="id">V-11-R</span>전시 찾기 · 리플릿 지원 표식</div>
+<div class="phone"><div class="screen"><div class="status"></div>
+ <div class="body">
+  <div class="navbar"><span class="back">‹</span><h2>전시 찾기</h2></div>
+  <div class="search">전시, 갤러리, 작가 검색</div>
+  <div class="seg mt12"><div class="on">진행 중</div><div>예정</div><div>지난 전시</div></div>
+  <div class="chips mt12"><span class="chip on">가까운 순</span><span class="chip">마감 임박</span><span class="chip">지역 ▾</span></div>
+  <div class="exrow mt8"><div class="poster e1"></div><div><span class="badge">D-12</span><b>빛이 머무는 자리</b><p class="s">샘플 갤러리, 0.3km</p><p class="xs">12.1 ~ 12.21 <span class="meta-quiet">리플릿 지원</span></p></div></div>
+  <a class="exrow" href="#V-71"><div class="poster e3"></div><div><span class="badge">D-20</span><b>바람의 기록</b><p class="s">예시 문화공간, 5.8km</p><p class="xs">12.1 ~ 12.31</p></div></a>
+  <div class="exrow" style="border:none"><div class="poster e2"></div><div><span class="badge">새 전시</span><b>숲의 시간</b><p class="s">예시 아트스페이스, 3.4km</p><p class="xs">12.5 ~ 1.10 <span class="meta-quiet">리플릿 지원</span></p></div></div>
+ </div>
+ <div class="tabbar"></div></div></div>
+<div class="memo"><b>12/11 최종 결정</b> 계약 카드에만 「리플릿 지원」옅은 표식. 미계약 카드에는 표식 없음. <b>R7 V-11 반영 필요</b>(원본 미수정).</div></section>
 
 </div>
 
 <div class="doc-h" style="margin-top:40px">
   <p style="font-size:13px;color:#555"><b>플로우 요약</b><br>
-  · 미계약 등록: V-70 → V-71 → V-72 → (V-73) → V-74 → V-75<br>
-  · 미계약 미등록: V-76 → V-77 → V-78 → (V-73) → V-74 → V-75 · 또는 V-70 → V-79 → V-77<br>
-  · 계약 등록 QR 관람: R7 공유용 V-12 → V-15… → V-21 → V-31</p>
+  · 미계약 등록: R7 V-11 → V-71 → V-72 → (V-73) → 「리플릿 만들기」 → (비회원: R7 V-01-2) → V-74 → V-74-2 → V-74-3 → V-75 · 저장 V-30-R · V-50-2-R<br>
+  · 미계약 미등록: R7 V-11 → V-79 → V-77 → V-78 → (V-73) → 「리플릿 만들기」 → V-74… / V-50-2-R 「전시 추가」 → V-76 → V-77 / 만료 QR → V-77<br>
+  · 계약 QR 관람: R7 공유용 V-12 → V-15… → V-21 → V-31</p>
 </div>
 
 </body></html>
