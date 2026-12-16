@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=1280">
+<title>RestArt 운영자 (2026.12.16)</title>
+<style>
+
+/* RestArt 웹 화면 공통 스타일 | 웜 화이트 | 2026-12-09 */
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css');
+@import url('https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap');
+
+:root{
+  --bg:#FAF8F5; --card:#FFFFFF; --text:#1C1B1A; --sub:#8E8A85; --faint:#B9B4AD;
+  --line:#ECE8E2; --soft:#F0ECE6; --ink:#1C1B1A; --on-ink:#FAF8F5;
+  --head:'Gowun Batang','Batang','바탕',serif; --body:'Pretendard','Malgun Gothic',sans-serif;
+  --r:8px; --rs:6px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--body);background:#E7E5E1;color:var(--text);padding:28px 28px 60px}
+a{color:inherit;text-decoration:none}
+
+/* 문서 머리 */
+.doc-h{max-width:1800px;margin:0 auto 18px}
+.doc-h h1{font-size:26px;font-weight:800}
+.doc-h p{font-size:14px;color:#555;margin-top:6px;line-height:1.7}
+.index{max-width:1800px;margin:0 auto 26px;background:#fff;border-radius:10px;padding:14px 18px;font-size:13px;line-height:2}
+.index b{margin-right:8px}
+.index a{display:inline-block;margin-right:12px;color:#444;border-bottom:1px solid #ccc}
+.group{max-width:1800px;margin:34px auto 10px;font-size:20px;font-weight:800;border-bottom:2px solid #1C1B1A;padding-bottom:6px}
+.group small{font-size:13px;font-weight:400;color:#666;margin-left:10px}
+.row{max-width:1800px;margin:0 auto;display:flex;flex-wrap:wrap;gap:30px;align-items:flex-start}
+
+/* 화면 카드 */
+.scr{width:410px}
+.scr.wide{width:1280px}
+.scr-h{font-size:15px;font-weight:700;margin-bottom:8px;display:flex;gap:8px;align-items:baseline}
+.scr-h .id{background:#1C1B1A;color:#fff;font-size:11.5px;padding:2px 7px;border-radius:4px;font-weight:700}
+.memo{font-size:12px;color:#555;line-height:1.65;margin-top:10px;background:#fff;border-radius:8px;padding:10px 12px}
+.memo b{color:#1C1B1A}
+.memo .q{color:#9A4A1E;font-weight:700}
+
+/* 휴대폰 */
+.phone{width:410px;border-radius:40px;background:#141414;padding:10px;box-shadow:0 14px 34px rgba(0,0,0,.16)}
+.screen{width:390px;min-height:844px;border-radius:30px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column;position:relative}
+.status{height:40px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 24px;font-size:13px;font-weight:600}
+.body{flex:1;padding:0 18px 24px}
+.screen.dark{background:#111;color:#f3f3f3}
+.screen.dark .status{color:#fff}
+
+/* 상단바 */
+.appbar{display:flex;justify-content:space-between;align-items:center;padding:6px 0 12px;min-height:44px}
+.logo{font-family:var(--head);font-size:22px;font-weight:700}
+.top-ic{display:flex;gap:14px;font-size:17px;color:var(--sub)}
+.navbar{display:flex;align-items:center;gap:10px;padding:6px 0 12px;min-height:44px}
+.navbar .back{font-size:20px;width:24px}
+.navbar h2{font-size:16px;font-weight:700;flex:1;text-align:center;margin-right:24px}
+.navbar .act{font-size:13px;color:var(--sub);margin-left:auto}
+
+/* 하단 메뉴 */
+.tabbar{flex:none;height:80px;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding-top:10px}
+.tab{text-align:center;font-size:11.5px;color:var(--sub);width:70px}
+.tab .ic{width:22px;height:22px;margin:0 auto 4px;border-radius:6px;border:2px solid currentColor}
+.tab.on{color:var(--ink);font-weight:700}
+.tab.on .ic{background:currentColor}
+
+/* 글자 */
+.h1{font-family:var(--head);font-size:24px;line-height:1.35;font-weight:700}
+.h2{font-family:var(--head);font-size:19px;line-height:1.4;font-weight:700}
+.h3{font-family:var(--head);font-size:16px;font-weight:700}
+.p{font-size:13.5px;line-height:1.65}
+.s{font-size:12px;color:var(--sub);line-height:1.55}
+.xs{font-size:11px;color:var(--sub)}
+.b{font-weight:700}
+.center{text-align:center}
+.mt4{margin-top:4px}.mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}.mt20{margin-top:20px}.mt24{margin-top:24px}.mt32{margin-top:32px}
+
+/* 구역 제목 */
+.sec-t{display:flex;justify-content:space-between;align-items:baseline;margin:22px 0 10px}
+.sec-t h4{font-family:var(--head);font-size:17px;font-weight:700}
+.sec-t span{font-size:12px;color:var(--sub)}
+
+/* 버튼 */
+.btn{display:block;text-align:center;padding:13px 0;border-radius:var(--r);font-size:14.5px;font-weight:700;background:var(--ink);color:var(--on-ink)}
+.btn.line{background:transparent;color:var(--ink);border:1px solid #CFCAC3}
+.btn.soft{background:var(--soft);color:var(--ink)}
+.btn.sm{display:inline-block;padding:7px 12px;font-size:12.5px}
+.btns{display:flex;gap:8px}
+.btns .btn{flex:1}
+.sticky-cta{flex:none;padding:12px 18px 26px;background:var(--bg);border-top:1px solid var(--line);display:flex;gap:8px;align-items:center}
+.sticky-cta .btn{flex:1}
+.icon-btn{width:48px;height:48px;border:1px solid #CFCAC3;border-radius:var(--r);display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+
+/* 카드, 목록 */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.hero{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.list{background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+.li{display:flex;align-items:center;gap:12px;padding:13px 14px;border-bottom:1px solid var(--line);font-size:14px}
+.li:last-child{border-bottom:none}
+.li .grow{flex:1}
+.li .arr{color:var(--faint)}
+.divider{height:1px;background:var(--line);margin:16px 0}
+.badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;background:var(--soft);color:var(--ink)}
+.badge.ink{background:var(--ink);color:var(--on-ink)}
+.badge.line{background:transparent;border:1px solid #CFCAC3}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:12.5px;padding:6px 12px;border-radius:20px;border:1px solid #D9D4CD;background:#fff}
+.chip.on{background:var(--ink);color:var(--on-ink);border-color:var(--ink)}
+.seg{display:flex;background:var(--soft);border-radius:var(--r);padding:3px}
+.seg div{flex:1;text-align:center;font-size:13px;padding:8px 0;border-radius:6px;color:var(--sub)}
+.seg .on{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.tabs-line{display:flex;gap:18px;border-bottom:1px solid var(--line);font-size:14px;color:var(--sub)}
+.tabs-line div{padding:10px 0}
+.tabs-line .on{color:var(--ink);font-weight:700;border-bottom:2px solid var(--ink)}
+
+/* 입력 */
+.field{margin-top:14px}
+.field label{display:block;font-size:12.5px;font-weight:700;margin-bottom:6px}
+.input{background:#fff;border:1px solid #DDD8D1;border-radius:var(--r);padding:12px 14px;font-size:14px;color:var(--faint)}
+.input.filled{color:var(--text)}
+.textarea{min-height:110px}
+.search{background:#fff;border:1px solid #DDD8D1;border-radius:24px;padding:11px 16px;font-size:13.5px;color:var(--faint)}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;padding:10px 0;line-height:1.5}
+.box{width:20px;height:20px;border:1.5px solid #BDB7AF;border-radius:5px;flex:none;margin-top:1px}
+.box.on{background:var(--ink);border-color:var(--ink);position:relative}
+.box.on:after{content:'';position:absolute;left:6px;top:2px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.toggle{width:44px;height:26px;border-radius:13px;background:#D9D4CD;position:relative;flex:none}
+.toggle:after{content:'';position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff}
+.toggle.on{background:var(--ink)}
+.toggle.on:after{left:21px}
+
+/* 작품, 전시 */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.art .img{aspect-ratio:3/4;border-radius:var(--rs);position:relative;border:1px solid var(--line)}
+.art .img i{position:absolute;right:6px;bottom:6px;font-style:normal;font-size:13px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.45)}
+.art b{display:block;font-size:12.5px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.art span{display:block;font-size:11.5px;color:var(--sub)}
+.art .price{font-size:12.5px;font-weight:700}
+.art .tagline{font-size:11px;color:var(--sub);margin-top:2px}
+.hscroll{display:flex;gap:12px;overflow:hidden}
+.excard{min-width:230px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.excard .img{height:130px}
+.excard .info{padding:10px 12px}
+.excard .info b{display:block;font-family:var(--head);font-size:15px;margin-top:4px}
+.exrow{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.exrow .poster{width:84px;height:112px;border-radius:var(--rs);flex:none}
+.exrow b{font-family:var(--head);font-size:15.5px;display:block;margin:4px 0 2px}
+.poster-lg{height:300px;border-radius:var(--r)}
+.imgph{border-radius:var(--rs)}
+.kv{display:grid;grid-template-columns:78px 1fr;gap:8px 10px;font-size:13px}
+.kv dt{color:var(--sub)}
+.dots{display:flex;gap:5px;justify-content:center;margin-top:10px}
+.dots i{width:6px;height:6px;border-radius:50%;background:#D9D4CD}
+.dots i.on{background:var(--ink);width:16px;border-radius:3px}
+
+/* 감성 선택 */
+.emo{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.emo div{font-size:11.5px;text-align:center;padding:9px 0;border:1px solid #D9D4CD;border-radius:var(--rs);background:#fff}
+.emo .on{background:var(--ink);color:var(--on-ink);border-color:var(--ink)}
+
+/* 배치도 */
+.plan{position:relative;background:#fff;border:1px solid var(--line);border-radius:var(--r);height:300px}
+.plan .wall{position:absolute;background:#1C1B1A}
+.plan .zone{position:absolute;font-size:11px;font-weight:700;color:var(--ink);background:var(--soft);border:1px dashed #A8A29A;border-radius:4px;display:flex;align-items:center;justify-content:center}
+.plan .pin{position:absolute;width:20px;height:20px;border-radius:50%;background:#fff;border:1.5px solid var(--ink);font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.plan .pin.rec{background:var(--ink);color:#fff}
+.plan .arrow{position:absolute;font-size:16px;font-weight:700}
+
+/* 카메라 */
+.cam{flex:1;background:linear-gradient(180deg,#2b2b2b,#1a1a1a);position:relative}
+.cam .frame{position:absolute;left:50px;right:50px;top:130px;height:330px;border:2px solid rgba(255,255,255,.85);border-radius:12px}
+.cam .frame:before,.cam .frame:after{content:''}
+.cam .hint{position:absolute;left:0;right:0;top:480px;text-align:center;color:#ddd;font-size:13.5px}
+.cam .shot{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);width:72px;height:72px;border-radius:50%;border:4px solid #fff;background:rgba(255,255,255,.2)}
+.cam .side{position:absolute;bottom:62px;color:#ddd;font-size:12px}
+
+/* 시트, 오버레이 */
+.dim{position:absolute;inset:0;background:rgba(20,18,16,.45)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--bg);border-radius:18px 18px 0 0;padding:10px 18px 30px}
+.grab{width:40px;height:4px;border-radius:2px;background:#D9D4CD;margin:0 auto 14px}
+.toast{background:var(--ink);color:var(--on-ink);font-size:13px;padding:10px 14px;border-radius:var(--r)}
+
+/* 진행 표시 */
+.steps{display:flex;gap:4px}
+.steps i{flex:1;height:3px;border-radius:2px;background:#DDD8D1}
+.steps i.on{background:var(--ink)}
+.bar{height:8px;border-radius:4px;background:var(--soft);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink)}
+
+/* 리플릿 */
+.leaf{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-top:12px}
+.leaf .pg{font-size:11px;color:var(--faint);letter-spacing:1px}
+.palette{display:flex;height:34px;border-radius:6px;overflow:hidden}
+.palette i{flex:1}
+.stack{display:flex;height:14px;border-radius:7px;overflow:hidden}
+
+/* 데스크톱 툴 */
+.desk{width:1280px;height:800px;background:var(--bg);border-radius:12px;overflow:hidden;display:flex;box-shadow:0 14px 34px rgba(0,0,0,.14);border:1px solid #d8d4ce}
+.side-nav{width:220px;background:#fff;border-right:1px solid var(--line);padding:20px 14px;flex:none}
+.side-nav .logo{font-size:21px;padding:0 8px 4px}
+.side-nav .who{font-size:12px;color:var(--sub);padding:0 8px 16px;border-bottom:1px solid var(--line);margin-bottom:10px}
+.side-nav .nv{font-size:14px;padding:10px 10px;border-radius:6px;color:#55514C}
+.side-nav .nv.on{background:var(--soft);color:var(--ink);font-weight:700}
+.side-nav .plan-b{margin-top:20px;font-size:12px;background:var(--soft);border-radius:8px;padding:10px;line-height:1.6}
+.d-main{flex:1;padding:24px 30px;overflow:hidden}
+.d-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.d-top h2{font-family:var(--head);font-size:24px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.kpi .k{font-size:12.5px;color:var(--sub)}
+.kpi .v{font-size:26px;font-weight:800;margin-top:6px}
+.kpi .d{font-size:12px;margin-top:4px;color:var(--sub)}
+.panel{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.panel h5{font-size:14px;font-weight:700;margin-bottom:12px;display:flex;justify-content:space-between}
+.panel h5 span{font-weight:400;color:var(--sub);font-size:12px}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{text-align:left;font-weight:600;color:var(--sub);font-size:12px;padding:9px 8px;border-bottom:1px solid var(--line);background:#FCFBF9}
+.tbl td{padding:10px 8px;border-bottom:1px solid var(--line)}
+.blur{filter:blur(3.5px);user-select:none}
+.funnel{display:flex;flex-direction:column;gap:7px}
+.funnel .f{display:flex;align-items:center;gap:10px;font-size:12.5px}
+.funnel .f span{width:88px;color:var(--sub)}
+.funnel .f .bar{flex:1;height:18px}
+.funnel .f b{width:70px;text-align:right}
+.hbars .hb{display:flex;align-items:center;gap:8px;font-size:12px;margin-bottom:6px}
+.hbars .hb span{width:70px;color:var(--sub)}
+.hbars .hb .bar{flex:1;height:12px}
+.cols{display:flex;align-items:flex-end;gap:6px;height:120px;padding-top:8px}
+.cols i{flex:1;background:var(--ink);border-radius:3px 3px 0 0}
+.cols i.l{background:#CFCAC3}
+.upl{border:1.5px dashed #C9C3BB;border-radius:var(--r);padding:18px;text-align:center;font-size:13px;color:var(--sub);background:#FCFBF9}
+
+/* 가상 작품 이미지 */
+.a1{background:linear-gradient(160deg,#E9C46A 0%,#F4A261 45%,#E76F51 100%)}
+.a2{background:radial-gradient(circle at 30% 35%,#A8DADC 0 22%,transparent 23%),linear-gradient(180deg,#457B9D,#1D3557)}
+.a3{background:linear-gradient(90deg,#F1FAEE 0 33%,#A8DADC 33% 66%,#E63946 66%)}
+.a4{background:radial-gradient(circle at 70% 70%,#2A9D8F 0 30%,transparent 31%),#E9EDC9}
+.a5{background:linear-gradient(200deg,#6D597A,#B56576 50%,#EAAC8B)}
+.a6{background:repeating-linear-gradient(45deg,#264653 0 14px,#2A9D8F 14px 28px)}
+.a7{background:radial-gradient(circle at 50% 40%,#FFD166 0 18%,transparent 19%),linear-gradient(180deg,#073B4C,#118AB2)}
+.a8{background:linear-gradient(135deg,#F8EDEB 0 50%,#9D8189 50%)}
+.a9{background:conic-gradient(from 90deg,#ef476f,#ffd166,#06d6a0,#118ab2,#ef476f)}
+.e1{background:linear-gradient(120deg,#CDB4DB,#FFC8DD 40%,#BDE0FE)}
+.e2{background:linear-gradient(120deg,#283618,#606C38 50%,#DDA15E)}
+.e3{background:linear-gradient(160deg,#0D1B2A,#415A77 60%,#E0E1DD)}
+.e4{background:linear-gradient(160deg,#FFB4A2,#E5989B 50%,#6D6875)}
+
+
+
+html,body{height:100%}
+body{padding:0;margin:0;background:var(--bg);overflow:hidden}
+.app{display:flex;height:100vh;width:100vw;max-width:100%;background:var(--bg)}
+.app > .side-nav{height:100vh;overflow-y:auto}
+.app > .main{flex:1;height:100vh;overflow:auto;padding:24px 30px;position:relative}
+.app.auth > .side-nav{display:none}
+.app.auth > .main{display:flex;align-items:center;justify-content:center;padding:40px}
+.view{display:none}
+.view.on{display:block}
+.side-nav a.nv{display:block;text-decoration:none}
+.side-nav a.nv:hover{background:var(--soft)}
+.auth-card{width:100%;max-width:860px}
+.auth-card.narrow{max-width:460px}
+/* hide plate chrome leftovers */
+.scr-h{display:none}
+
+</style>
+</head><body>
+<div class="app" id="app">
+<aside class="side-nav" id="side-nav">
+<div class="logo">RestArt</div><div class="who">운영 관리</div><a class="nv" href="#O-12" data-nav="O-12">존 확정</a><a class="nv" href="#O-02" data-nav="O-02">문의 중개</a><a class="nv" href="#O-03" data-nav="O-03">비계약 전시 등록</a><a class="nv" href="#O-04" data-nav="O-04">리플릿 발송</a><a class="nv" href="#O-13" data-nav="O-13">회원 관리</a><a class="nv" href="#O-05" data-nav="O-05">온라인 전시</a><a class="nv" href="#O-06" data-nav="O-06">입점 승인</a><a class="nv" href="#O-07" data-nav="O-07">취소와 환불</a><a class="nv" href="#O-08" data-nav="O-08">정산 관리</a><a class="nv" href="#O-09" data-nav="O-09">계정 관리</a><a class="nv" href="#O-10" data-nav="O-10">특별전</a><a class="nv" href="#O-11" data-nav="O-11">전체 주문</a><a class="nv" href="#O-14" data-nav="O-14">공지와 약관</a><a class="nv" href="#O-15" data-nav="O-15">구독 관리</a>
+</aside>
+<main class="main" id="main">
+<!-- O-12: 근거 R7 흐름 점검 2순위: 존 확정을 기다리는 전시 목록이 없었음. R3: 존은 리스타트가 갤러리 자료를 받아 확정. G-11의 "존 확정 대기"와 이어짐. 확인 개막 며칠 전까지 확정할지(처리 기한) -->
+<div class="view" id="O-12" data-screen="O-12"><div class="d-top"><h2>존 확정</h2><div class="chips"><span class="chip on">대기 3</span><span class="chip">확인 필요 1</span><span class="chip">확정 18</span></div></div>
+  <table class="tbl"><tr><th>종류</th><th>요청</th><th>갤러리</th><th>전시</th><th>개막</th><th>자료</th><th>자동 결과</th><th>진행</th></tr><tr><td>첫 확정</td><td>12.8</td><td>샘플 갤러리</td><td><a href="#O-01">겨울 항구</a></td><td>2027.1.2 (D-23)</td><td>배치도, 작품 CSV 20점, 구역 자료</td><td>존 5개</td><td><span class="badge ink">대기</span></td></tr><tr><td>첫 확정</td><td>12.9</td><td>예시 아트스페이스</td><td><a href="#O-01">숲의 시간 2부</a></td><td>2027.1.15</td><td>배치도, 작품 CSV 14점</td><td>존 4개, 확인 2건</td><td><span class="badge line">확인 필요</span></td></tr><tr><td>첫 확정</td><td>12.10</td><td>예시 갤러리</td><td><a href="#O-01">작은 방들</a></td><td>2027.1.20</td><td>배치도만 (CSV 없음)</td><td>만들 수 없음</td><td><span class="badge">자료 요청</span></td></tr><tr><td>존 수정 요청</td><td>—</td><td>샘플 갤러리</td><td><a href="#O-01">빛이 머무는 자리</a></td><td>—</td><td>—</td><td>—</td><td><span class="badge ink">대기</span></td></tr>
+</table>
+  <p class="xs mt8">개막이 가까운 순서예요. 확정하면 갤러리 전시 관리에 결과가 보여요.</p>
+  <div class="panel mt12"><h5>예시 갤러리에 자료 요청 <span>작품 CSV 없음</span></h5><p class="s">작품 목록(CSV)이 있어야 자리 번호와 작품을 이을 수 있어요. 갤러리 툴 알림과 메일로 요청해요.</p><a class="btn sm mt8" style="width:160px">자료 요청 보내기</a></div></div>
+
+<!-- O-01: 근거 R3 5판의 구분 기준과 예외 처리 6가지, 존 수정은 리스타트가 함, 12/1 인식 결과와 DB 불일치 표시. -->
+<div class="view" id="O-01" data-screen="O-01"><div class="d-top"><div><p class="s">샘플 갤러리</p><h2>빛이 머무는 자리: 존 확정</h2></div><div class="btns"><a class="btn line sm">자동 다시 나누기</a><a class="btn sm">존 확정</a></div></div>
+  <div style="display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px">
+   <div class="panel" style="position:relative;height:500px;overflow:hidden"><h5>배치도 <span>원본 위에 존 표시</span></h5>
+    <div class="plan" style="height:480px;width:660px;border:none;transform:scale(.85);transform-origin:top left">
+     <div class="wall" style="left:20px;top:20px;width:620px;height:4px"></div><div class="wall" style="left:20px;top:20px;width:4px;height:430px"></div><div class="wall" style="left:636px;top:20px;width:4px;height:330px"></div><div class="wall" style="left:20px;top:446px;width:400px;height:4px"></div><div class="wall" style="left:290px;top:190px;width:120px;height:8px"></div>
+     <div class="zone" style="left:34px;top:34px;width:280px;height:40px">존 A (벽, 작품 1 ~ 3)</div>
+     <div class="zone" style="left:330px;top:34px;width:296px;height:40px">존 B (벽, 작품 4 ~ 6)</div>
+     <div class="zone" style="left:290px;top:206px;width:120px;height:34px">존 C (가벽)</div>
+     <div class="zone" style="left:34px;top:290px;width:60px;height:140px">존 D</div>
+     <div class="zone" style="left:200px;top:330px;width:160px;height:90px;background:#fff;align-items:flex-start;padding-top:8px">존 E (바닥 조각)</div>
+     <div class="pin" style="left:60px;top:84px">1</div><div class="pin" style="left:150px;top:84px">2</div><div class="pin" style="left:240px;top:84px">3</div><div class="pin" style="left:370px;top:84px">4</div><div class="pin" style="left:460px;top:84px">5</div><div class="pin" style="left:550px;top:84px">6</div>
+     <div class="pin" style="left:310px;top:250px">7</div><div class="pin" style="left:370px;top:250px">8</div><div class="pin" style="left:104px;top:310px">9</div><div class="pin" style="left:104px;top:380px">10</div>
+     <div class="pin" style="left:260px;top:378px;border-color:#9A4A1E;color:#9A4A1E">11</div>
+    </div></div>
+   <div>
+    <div class="panel"><h5>갤러리 구분 자료</h5><p class="s">"1 ~ 3 아침 연작, 4 ~ 6 저녁 연작" (갤러리 메모)</p><p class="xs mt4">자료가 있으면 갤러리 구분을 먼저 따름</p></div>
+    <div class="panel mt12"><h5>확인 필요 <span>2건</span></h5>
+     <div class="list"><div class="li"><span class="grow" style="font-size:13px"><b>11번</b> 배치도에 있지만 작품 목록에 없음</span><a class="btn sm line">연결</a></div><div class="li"><span class="grow" style="font-size:13px"><b>존 D</b> 작품 1점만 걸린 짧은 벽: 따로 존</span><span class="badge">규칙 적용</span></div></div></div>
+    <div class="panel mt12"><h5>적용한 규칙</h5><p class="xs" style="line-height:1.8">1 갤러리 구분 우선, 없으면 벽 기준<br>2 요철, 꺾인 짧은 벽은 묶음<br>3 1점만 걸린 짧은 벽은 따로 존<br>4 가벽, 독립 구조물은 하나씩 존<br>5 바닥도 하나의 존<br>6 한 벽에 작가가 여럿이면 작가마다 나눔</p></div>
+   </div>
+  </div></div>
+
+<!-- O-02: 근거 R4 기본 타입은 반드시 리스타트 경유, R5 문의 흐름. -->
+<div class="view" id="O-02" data-screen="O-02"><div class="d-top"><h2>문의 중개</h2><div class="chips"><span class="chip on">새 문의 5</span><span class="chip">전달됨 8</span><span class="chip">답변 대기 3</span><span class="chip">완료</span></div></div>
+  <table class="tbl" style="background:#fff;border:1px solid var(--line)">
+   <tr><th>접수</th><th>관람객</th><th>종류</th><th>제목</th><th>관련</th><th>보낼 곳</th><th>상태</th><th></th></tr>
+   <tr><td>12.9 14:02</td><td>초록고양이</td><td>작품</td><td>노을의 결 실물 색감</td><td>노을의 결</td><td>샘플 갤러리 (기본)</td><td><span class="badge ink">새 문의</span></td><td><a class="btn sm">전달</a></td></tr>
+   <tr><td>12.9 11:40</td><td>하늘바다</td><td>배송</td><td>설치 배송 지역</td><td>-</td><td>리스타트 직접 답변</td><td><span class="badge ink">새 문의</span></td><td><a class="btn sm line">답변</a></td></tr>
+   <tr><td>12.9 10:15</td><td>별빛산책</td><td>작품</td><td>작은 창 시리즈 주문 제작</td><td>작은 창 3</td><td>작가 김OO (기본)</td><td><span class="badge">전달됨</span></td><td></td></tr>
+   <tr><td>12.8 18:30</td><td>달빛정원</td><td>전시</td><td>단체 관람 예약</td><td>빛이 머무는 자리</td><td>샘플 갤러리 (유료)</td><td><span class="badge line">직접 연락 가능</span></td><td></td></tr>
+  </table>
+  <p class="xs mt12">기본 타입은 리스타트가 전달하고 답변을 받아 관람객에게 보냄. 유료 플랜은 동의한 고객이면 갤러리, 화가가 직접 연락. 판매로 이어지면 "문의를 거침"이 구매 기록에 따로 남음 (구매 경로 값과 별도, 12/10).</p></div>
+
+<!-- O-03: 근거 12/1 비계약 전시도 정보를 모아 등록, 디지털 팸플릿을 읽어 정보 채우기. 12/9 결정으로 작품 검수 기능은 삭제. 확인 비계약 전시에서는 관람 기록(촬영 인식)이 작품 DB 없이 어디까지 되는지. "계약 제안 후보" 표시를 둘지 -->
+<div class="view" id="O-03" data-screen="O-03"><div class="d-top"><h2>비계약 전시 등록</h2><a class="btn sm">새 전시 등록</a></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px">
+   <div class="panel"><h5>새 비계약 전시 <span>관람객은 선택만</span></h5>
+    <div class="field" style="margin-top:0"><label>전시명</label><div class="input filled">바람의 기록</div></div>
+    <div class="grid2"><div class="field"><label>장소</label><div class="input filled">예시 문화공간</div></div><div class="field"><label>기간</label><div class="input filled">12.1 ~ 12.31</div></div></div>
+    <div class="field"><label>팸플릿, 배치도</label><div class="upl">디지털 팸플릿 PDF 올리기<br><span class="xs">글자를 읽어 전시 정보를 채워요</span></div></div>
+    <div class="field"><label>출처</label><div class="input filled">전시 정보 사이트, 갤러리 홈페이지</div></div>
+    <a class="btn sm mt12" style="width:120px">등록</a></div>
+   <div class="panel"><h5>등록한 비계약 전시 <span>12건</span></h5>
+    <div class="exrow"><div class="poster e3" style="width:52px;height:68px"></div><div style="flex:1"><b>바람의 기록</b><p class="s">예시 문화공간, 12.1 ~ 12.31</p><p class="xs">관람객 선택 18회</p></div><span class="badge line">비계약</span></div>
+    <div class="exrow"><div class="poster e2" style="width:52px;height:68px"></div><div style="flex:1"><b>여름의 끝</b><p class="s">예시 갤러리, 11.20 ~ 12.15</p><p class="xs">관람객 선택 41회, 계약 제안 후보</p></div><span class="badge line">비계약</span></div>
+    <p class="xs mt8">관람객이 많이 고른 비계약 전시는 계약 제안 후보로 표시해요.</p></div>
+  </div></div>
+
+<!-- O-04: 근거 12/9 결정: 리플릿은 리스타트가 발송, 갤러리는 G-05에서 확인만. 사후 리플릿은 관람객이 "관람 종료하고 리플릿 생성하기"를 누르면 자동으로 만들어짐. 확인 "비슷한 취향의 RestArt 회원"에게도 보낼지, 그렇다면 유료 플랜 기능인지 -->
+<div class="view" id="O-04" data-screen="O-04"><div class="d-top"><h2>리플릿 발송</h2><div class="seg" style="width:260px"><div class="on">사전 리플릿</div><div>사후 리플릿</div></div></div>
+  <div style="display:grid;grid-template-columns:1fr 360px;gap:18px">
+   <div class="panel"><h5>새 사전 리플릿 <span>전시 전 홍보</span></h5>
+    <div class="grid2"><div class="field" style="margin-top:0"><label>갤러리</label><div class="input filled">샘플 갤러리</div></div><div class="field" style="margin-top:0"><label>전시</label><div class="input filled">겨울 항구 (1.2 개막 예정)</div></div></div>
+    <div class="field"><label>받는 사람</label><div class="chips"><span class="chip on">이 갤러리 전시를 본 회원 236</span><span class="chip">비슷한 취향의 RestArt 회원</span></div><p class="xs mt4">소식 받기에 동의한 회원에게만 보내요.</p></div>
+    <div class="field"><label>담을 작품</label><p class="s">받는 사람마다 취향에 맞는 작품이 자동으로 들어가요</p></div>
+    <div class="field"><label>개막 전 혜택</label><div class="input filled">12.31까지 구매 시 10% 할인 (갤러리 확인 완료)</div></div>
+    <div class="field"><label>보낼 때</label><div class="chips"><span class="chip on">개막 2주 전</span><span class="chip">개막 1주 전</span><span class="chip">직접 지정</span></div></div>
+    <div class="btns mt16" style="width:420px"><a class="btn line sm">미리 보기</a><a class="btn line sm">갤러리에 공유</a><a class="btn sm">발송 예약</a></div></div>
+   <div class="panel"><h5>발송 일정 <span>이번 달</span></h5>
+    <div class="list"><div class="li"><span class="grow"><b style="font-size:13.5px">겨울 항구</b><br><span class="xs">샘플 갤러리, 12.19 예약</span></span><span class="badge ink">예약</span></div>
+     <div class="li"><span class="grow"><b style="font-size:13.5px">숲의 시간 2부</b><br><span class="xs">예시 아트스페이스, 자료 대기</span></span><span class="badge">자료 대기</span></div>
+     <div class="li"><span class="grow"><b style="font-size:13.5px">빛이 머무는 자리</b><br><span class="xs">사후 리플릿, 관람마다 자동 생성</span></span><span class="badge line">자동</span></div></div></div>
+  </div></div>
+
+<!-- O-05: 근거 온라인 전시 기획 4판 4-4, 6장: 접수, 내용과 이미지 검토(작품 검수 아님), 기본 공간 선택과 3D 배치, 시안 전달, 승인 후 시작일 공개. 특별전은 리스타트가 직접 열고 비매품을 둘 수 있음. 확인 기본 공간 종류(추천 3종: 작은 방, 긴 벽, 큰 홀), 3D 구현 기술(기술 사용처에서), 끝난 전시 처리(B안, D안 팀 논의) -->
+<div class="view" id="O-05" data-screen="O-05"><div class="d-top"><h2>온라인 전시</h2><div class="btns" style="width:260px"><a class="btn line sm">특별전 만들기</a><a class="btn line sm">끝난 전시</a></div></div>
+  <div style="display:grid;grid-template-columns:1fr 1.05fr;gap:18px">
+   <div class="panel"><h5>신청 목록 <span>진행 상태</span></h5>
+    <table class="tbl"><tr><th>전시</th><th>여는 곳</th><th>기간</th><th>상태</th></tr>
+     <tr><td><b>빛이 머무는 자리</b></td><td>갤러리</td><td>12.1 ~ 12.21</td><td><span class="badge">시안 확인 중</span></td></tr>
+     <tr style="background:var(--soft)"><td><b>반복의 리듬</b></td><td>화가</td><td>12.15 ~ 1.31</td><td><span class="badge ink">3D 배치</span></td></tr>
+     <tr><td><b>겨울 항구</b></td><td>갤러리</td><td>1.2 ~ 2.28</td><td><span class="badge line">자료 보완 요청</span></td></tr>
+     <tr><td><b>리스타트 컬렉션</b></td><td>특별전</td><td>12.20 ~ 2.20</td><td><span class="badge line">준비 중</span></td></tr>
+     <tr><td><b>분홍의 온도</b></td><td>갤러리</td><td>12.3 ~ 12.29</td><td><span class="badge">공개 중</span></td></tr></table>
+    <div class="divider"></div>
+    <h5 style="margin-bottom:6px">검토 항목 <span>반복의 리듬</span></h5>
+    <div class="check"><span>✓</span><span>전시 제목, 기간, 소개글, 대표 이미지</span></div>
+    <div class="check"><span>✓</span><span>작품 이미지 해상도와 실제 크기 정보</span></div>
+    <div class="check"><span>✓</span><span>가격과 판매 상태 (판매 중 8점)</span></div>
+    <p class="xs">내용과 이미지만 확인해요. 실물 작품 검수는 하지 않아요.</p>
+   </div>
+   <div class="panel"><h5>3D 배치 <span>반복의 리듬, 요청: 연작 순서대로, 큰 홀</span></h5>
+    <div class="field" style="margin-top:0"><label>기본 공간</label><div class="chips"><span class="chip">작은 방</span><span class="chip">긴 벽</span><span class="chip on">큰 홀</span></div></div>
+    <div class="mt12"><div style="position:relative;height:260px;border-radius:8px;overflow:hidden;background:#EDE9E3">
+<div style="position:absolute;inset:0;background:#E4DFD8;clip-path:polygon(0 0,22% 18%,22% 72%,0 100%)"></div><div style="position:absolute;inset:0;background:#E4DFD8;clip-path:polygon(100% 0,78% 18%,78% 72%,100% 100%)"></div><div style="position:absolute;inset:0;background:#F6F3EE;clip-path:polygon(22% 18%,78% 18%,78% 72%,22% 72%)"></div><div style="position:absolute;inset:0;background:#CFC8BE;clip-path:polygon(0 100%,22% 72%,78% 72%,100% 100%)"></div>
+<div class="a1" style="position:absolute;left:30%;top:30%;width:14%;height:22%;box-shadow:0 3px 8px rgba(0,0,0,.25)"></div><div class="a5" style="position:absolute;left:48%;top:32%;width:10%;height:18%;box-shadow:0 3px 8px rgba(0,0,0,.25)"></div><div class="a9" style="position:absolute;left:62%;top:31%;width:11%;height:20%;box-shadow:0 3px 8px rgba(0,0,0,.25)"></div>
+<div class="a8" style="position:absolute;left:5%;top:28%;width:10%;height:30%;clip-path:polygon(0 0,100% 18%,100% 82%,0 100%)"></div><div class="a2" style="position:absolute;left:85%;top:28%;width:10%;height:30%;clip-path:polygon(0 18%,100% 0,100% 100%,0 82%)"></div>
+<div style="position:absolute;left:10px;top:10px;background:rgba(255,255,255,.92);font-size:11px;padding:3px 8px;border-radius:12px">큰 홀, 작품 8점</div><div style="position:absolute;right:10px;bottom:10px;background:rgba(255,255,255,.92);font-size:11px;padding:3px 8px;border-radius:12px">끌어서 위치 바꾸기</div></div></div>
+    <div class="btns mt16" style="width:460px"><a class="btn line sm">목록 순서 확인</a><a class="btn line sm">작가에게 시안 보내기</a><a class="btn sm">승인, 공개 예약</a></div>
+   </div>
+  </div></div>
+
+<!-- O-06: 근거 12/10 결정: 갤러리와 화가는 입점 신청을 받고 리스타트가 승인. 갤러리별 정산 비율은 리스타트가 입력. 확인 승인 기준(05 나중에 정할 것) -->
+<div class="view" id="O-06" data-screen="O-06"><div class="d-top"><h2>입점 신청</h2><div class="chips"><span class="chip on">검토 대기 3</span><span class="chip">보완 요청 1</span><span class="chip">승인 12</span><span class="chip">거절 2</span></div></div>
+  <div style="display:grid;grid-template-columns:400px 1fr;gap:16px">
+   <div class="list">
+    <div class="li" style="background:var(--soft)"><span class="grow"><b style="font-size:14px">예시 아트스페이스</b><br><span class="xs">갤러리, 12.9 신청</span></span><span class="badge ink">검토 대기</span></div>
+    <div class="li"><span class="grow"><b style="font-size:14px">작가 박OO</b><br><span class="xs">작가, 대표 작품 5점, 12.8 신청</span></span><span class="badge ink">검토 대기</span></div>
+    <div class="li"><span class="grow"><b style="font-size:14px">작가 윤OO</b><br><span class="xs">작가, 대표 작품 3점, 12.7 신청</span></span><span class="badge ink">검토 대기</span></div>
+    <div class="li"><span class="grow"><b style="font-size:14px">예시 갤러리</b><br><span class="xs">갤러리, 사업자 서류 보완 요청, 12.5</span></span><span class="badge line">보완 요청</span></div>
+   </div>
+   <div class="panel"><h5>예시 아트스페이스 <span>갤러리 입점 신청, 12.9</span></h5>
+    <dl class="kv" style="grid-template-columns:88px 1fr"><dt>대표자</dt><dd>대표 OOO</dd><dt>사업자 번호</dt><dd>000-00-00000 (확인 완료)</dd><dt>주소</dt><dd>서울 OO구 OO로 00</dd><dt>담당자</dt><dd>담당 OOO, 이메일과 전화번호</dd><dt>첨부</dt><dd>공간 사진 4장, 최근 전시 자료 1건</dd></dl>
+    <div class="field"><label>검토 메모</label><div class="input textarea">내부 메모 (신청자에게 보이지 않음)</div></div>
+    <div class="card mt12" style="background:var(--soft);border:none"><p class="s">승인할 때 이 갤러리의 정산 비율을 함께 정해요. 입력하지 않으면 기본값(리스타트 10, 갤러리 40, 작가 50)이 들어가요.</p><a class="btn line sm mt8">정산 비율 입력 (O-08)</a></div>
+    <div class="btns mt12" style="width:420px"><a class="btn line sm">보완 요청</a><a class="btn line sm">거절</a><a class="btn sm">승인</a></div>
+    <!-- removed from UI: 나중에 정할 것 신청 항목과 승인 기준 --></div>
+  </div></div>
+
+<!-- O-07: 근거 12/10 결정: 취소, 환불, 반품은 플랫폼인 리스타트가 접수하고 판매처(갤러리 툴, 화가 툴)에 알림. 결제는 웹 직접이라 결제 취소는 리스타트가 함. 관람객 요청 화면은 V-52-3. 확인 환불 기준(05 나중에 정할 것) -->
+<div class="view" id="O-07" data-screen="O-07"><div class="d-top"><h2>취소와 환불 접수</h2><div class="chips"><span class="chip on">새 요청 2</span><span class="chip">판매처 확인 중 1</span><span class="chip">환불 대기 0</span><span class="chip">완료 9</span></div></div>
+  <table class="tbl"><tr><th>접수</th><th>구매자</th><th>종류</th><th>작품</th><th>판매처</th><th>주문 상태</th><th>진행</th></tr><tr><td>12.10 16:05</td><td>별빛산책</td><td>주문 취소</td><td>파도 2</td><td>작가 김OO (직접)</td><td>발송 전</td><td><span class="badge ink">새 요청</span></td></tr><tr><td>12.10 10:20</td><td>하늘바다</td><td>반품</td><td>저녁의 온도</td><td>샘플 갤러리</td><td>배송 완료</td><td><span class="badge line">판매처 확인 중</span></td></tr><tr><td>12.10 09:12</td><td>달빛정원</td><td>반품 문의</td><td>작은 창 2</td><td>작가 김OO (직접)</td><td>배송 완료</td><td><span class="badge ink">새 요청</span></td></tr></table>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px">
+   <div class="panel"><h5>저녁의 온도 반품 <span>R-20261208-0007</span></h5>
+    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px"><div style="font-size:12px;text-align:center;padding:7px 0;border-radius:6px;background:#1C1B1A;color:#fff">접수</div><div style="font-size:12px;text-align:center;padding:7px 0;border-radius:6px;background:#1C1B1A;color:#fff">판매처에 알림</div><div style="font-size:12px;text-align:center;padding:7px 0;border-radius:6px;border:1.5px solid #1C1B1A;font-weight:700">판매처 확인</div><div style="font-size:12px;text-align:center;padding:7px 0;border-radius:6px;background:var(--soft);color:var(--sub)">반품 회수</div><div style="font-size:12px;text-align:center;padding:7px 0;border-radius:6px;background:var(--soft);color:var(--sub)">환불</div></div>
+    <div class="card mt12" style="background:#FCFBF9"><dl class="kv" style="grid-template-columns:88px 1fr"><dt>구매자 사유</dt><dd>설치할 벽 크기가 맞지 않아요</dd><dt>첨부</dt><dd>작품 상태 사진 2장</dd><dt>결제</dt><dd>980,000원 (작품 950,000, 배송비 30,000)</dd><dt>판매처</dt><dd>샘플 갤러리, 12.10 10:21 알림 보냄</dd></dl></div>
+    <div class="btns mt12" style="width:360px"><a class="btn line sm">구매자에게 안내</a><a class="btn line sm">판매처 다시 알림</a></div></div>
+   <div class="panel"><h5>환불 처리 <span>판매처 확인 뒤</span></h5>
+    <dl class="kv" style="grid-template-columns:88px 1fr"><dt>환불 금액</dt><dd>기준이 정해지면 자동 계산</dd><dt>반품 배송비</dt><dd>미정</dd><dt>정산 반영</dt><dd>이 건은 정산에서 빠지고, 환불되면 판매 기록에서도 뺌</dd></dl>
+    <a class="btn sm mt12" style="width:200px;background:#C9C3BB">결제 취소 (판매처 확인 후)</a>
+    <!-- removed from UI: 나중에 정할 것 환불과 반품 기준(기간, 사유, 반품 배송비, 설치 배송 작품) --></div>
+  </div></div>
+
+<!-- O-08: 근거 12/10 결정: 갤러리 판매 작품도 리스타트가 정산. 기본 리스타트 10%, 갤러리 40%, 작가 50%. 갤러리마다 비율이 달라 리스타트가 갤러리별로 입력. 숫자는 G-14, H-11과 같음. 확인 리스타트 몫을 10%로 고정할지(그림은 고정이지만 입력 칸은 열어 둠), 작가 직접 판매 10% -->
+<div class="view" id="O-08" data-screen="O-08"><div class="d-top"><h2>정산 관리</h2><div class="chips"><span class="chip on">갤러리별 비율</span><span class="chip">12월 지급</span><span class="chip">작가 지급</span></div></div>
+  <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:16px">
+   <div class="panel"><h5>갤러리별 정산 비율 <span>판매 금액 기준, 갤러리 판매 작품</span></h5><table class="tbl"><tr><th>갤러리</th><th>리스타트</th><th>갤러리</th><th>작가</th><th>적용 시작</th><th>바꾼 사람</th></tr><tr><td><b>샘플 갤러리</b></td><td>10%</td><td>40%</td><td>50%</td><td>2026.12.1</td><td>운영 OOO</td></tr><tr><td>예시 아트스페이스</td><td>10%</td><td>30%</td><td>60%</td><td>승인 대기</td><td>-</td></tr><tr><td>예시 갤러리</td><td>10%</td><td>50%</td><td>40%</td><td>2026.11.1</td><td>운영 OOO</td></tr></table>
+    <p class="xs mt8">기본값은 10 : 40 : 50이에요. 갤러리마다 입점 계약에 맞춰 바꿔요. 바꾸면 적용 시작일 이후 판매부터 반영돼요.</p>
+    <h5 class="mt16">작가 직접 판매 <span>모든 작가 같음</span></h5><dl class="kv" style="grid-template-columns:88px 1fr"><dt>리스타트</dt><dd>10%</dd><dt>작가</dt><dd>90%</dd></dl></div>
+   <div class="panel"><h5>샘플 갤러리 비율 바꾸기</h5>
+    <div class="grid3" style="gap:8px"><div class="field" style="margin-top:0"><label>리스타트</label><div class="input filled">10%</div></div><div class="field" style="margin-top:0"><label>갤러리</label><div class="input filled">40%</div></div><div class="field" style="margin-top:0"><label>작가</label><div class="input filled">50%</div></div></div>
+    <p class="xs mt8">세 값의 합은 100%여야 저장돼요.</p>
+    <div class="field"><label>적용 시작일</label><div class="input filled">2026.12.1</div></div>
+    <div class="field"><label>근거</label><div class="input">입점 계약서 파일 올리기</div></div>
+    <a class="btn sm mt12" style="width:140px">저장</a>
+    <h5 class="mt16">12월 지급 예정 <span>요약</span></h5><dl class="kv" style="grid-template-columns:88px 1fr"><dt>갤러리</dt><dd>샘플 갤러리 3,360,000</dd><dt>작가</dt><dd>김OO 5,640,000 (직접 판매 포함)</dd><dt>보류</dt><dd>미입점 작가 몫 0건</dd></dl>
+    <!-- removed from UI: 나중에 정할 것 리스타트 몫도 갤러리마다 다르게 할지, 미입점 작가 몫 지급, 정산 주기 --></div>
+  </div></div>
+
+<!-- O-09: 근거 R7 흐름 점검 2순위: 갤러리와 화가 계정 관리 화면이 없었음. 입점 승인(O-06)을 거친 계정이 여기에 모임. 유료 플랜(R4)은 타입 바꾸기로. 확인 한 갤러리에 직원 계정을 여러 개 둘지, 권한을 나눌지 -->
+<div class="view" id="O-09" data-screen="O-09"><div class="d-top"><h2>계정 관리</h2><div class="chips"><span class="chip on">갤러리 14</span><span class="chip">화가 37</span><span class="chip">정지 1</span></div></div>
+  <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:16px">
+   <div class="panel"><h5>갤러리</h5><table class="tbl"><tr><th>이름</th><th>타입</th><th>정산 비율</th><th>전시</th><th>입점</th><th>상태</th></tr><tr><td><b>샘플 갤러리</b></td><td>기본</td><td>10 : 40 : 50</td><td>3</td><td>2026.9</td><td>사용 중</td></tr><tr><td>예시 아트스페이스</td><td>기본</td><td>10 : 30 : 60</td><td>1</td><td>승인 대기</td><td>-</td></tr><tr><td>예시 갤러리</td><td>유료</td><td>10 : 50 : 40</td><td>2</td><td>2026.11</td><td>사용 중</td></tr><tr><td>예시 미술관</td><td>기본</td><td>10 : 40 : 50</td><td>0</td><td>2026.10</td><td><span class="badge line">정지</span></td></tr></table></div>
+   <div class="panel"><h5>샘플 갤러리 <span>계정 상세</span></h5><dl class="kv" style="grid-template-columns:88px 1fr"><dt>담당자</dt><dd>담당 OOO (관리자), 직원 2명</dd><dt>타입</dt><dd>기본 타입 (고객 정보 가림)</dd><dt>정산 계좌</dt><dd>등록 완료</dd><dt>정산 비율</dt><dd>10 : 40 : 50 (O-08)</dd><dt>로그인</dt><dd>12.10 09:30</dd></dl>
+    <div class="btns mt12" style="width:420px"><a class="btn line sm">직원 계정 추가</a><a class="btn line sm">타입 바꾸기</a><a class="btn line sm">계정 정지</a></div>
+    <p class="xs mt12">계정을 정지하면 갤러리 툴에 들어올 수 없고, 판매 중 작품은 판매 보류가 돼요. 진행 중인 주문은 끝까지 처리해요.</p></div>
+  </div></div>
+
+<!-- O-10: 근거 R7 흐름 점검 2순위: O-05에 "특별전 만들기" 버튼만 있었음. R5: 특별전은 리스타트가 만들고 비매품은 특별전에만. 온라인 전시 기획 5판: 리스타트 기본 가상 공간 사용. 확인 특별전에서 팔린 작품도 판매처 비율(O-08)을 그대로 쓸지 -->
+<div class="view" id="O-10" data-screen="O-10"><div class="d-top"><h2>특별전 만들기</h2><div class="chips"><span class="chip">임시 저장</span><span class="chip on">공개 예약</span></div></div>
+  <div style="display:grid;grid-template-columns:1fr 1.3fr;gap:16px">
+   <div class="panel"><h5>기본 정보</h5>
+    <div class="field" style="margin-top:0"><label>제목</label><div class="input filled">겨울 바다를 그린 사람들</div></div>
+    <div class="grid2" style="gap:8px"><div class="field"><label>공개</label><div class="input filled">2026.12.20</div></div><div class="field"><label>종료</label><div class="input filled">2027.2.28</div></div></div>
+    <div class="field"><label>기획 의도</label><div class="input textarea filled">위키아트 공개 작품과 지금 판매 중인 작품을 함께 보며 겨울 바다의 색을 따라가요.</div></div>
+    <div class="field"><label>가상 공간</label><div class="seg"><div class="on">긴 벽</div><div>큰 홀</div><div>작은 방</div></div></div></div>
+   <div class="panel"><h5>작품 고르기 <span>12점 중 비매품 5점</span></h5>
+    <div class="chips"><span class="chip on">전체 풀</span><span class="chip">판매 중</span><span class="chip">비매품 (학습용 풀)</span></div>
+    <table class="tbl"><tr><th>순서</th><th>작품</th><th>출처</th><th>판매</th></tr><tr><td>1</td><td>바다의 기억</td><td>위키아트</td><td>비매품</td></tr><tr><td>2</td><td>바다의 정오, 윤OO</td><td>예시 갤러리</td><td>1,100,000</td></tr><tr><td>3</td><td>푸른 밤, 이OO</td><td>화가 직접</td><td>820,000</td></tr><tr><td>4</td><td>겨울 항구 3, 김OO</td><td>샘플 갤러리</td><td><span class="badge line">갤러리 승인 필요</span></td></tr></table>
+    <p class="xs mt8">판매 중 작품을 넣으면 그 판매처(갤러리, 화가)에 알리고 승인을 받아요. 비매품은 특별전에만 둘 수 있어요.</p>
+    <!-- removed from UI: 나중에 정할 것 특별전 판매 작품의 정산 비율, 저작권 표기 방식 --></div>
+  </div></div>
+
+<!-- O-11: 근거 R7 흐름 점검 2순위: 운영자가 모든 주문을 볼 화면이 없었음. 12/10 결제는 웹 직접, 구매 경로(처음과 마지막) 기록 필수(R4, R5). 구매자 이름은 운영자에게도 닉네임만. 확인 발송 지연 기준(전시 종료 뒤 며칠) -->
+<div class="view" id="O-11" data-screen="O-11"><div class="d-top"><h2>전체 주문</h2><div class="chips"><span class="chip on">12월 14건</span><span class="chip">발송 지연 1</span><span class="chip">취소, 반품 3</span></div></div>
+  <div class="kpis"><div class="kpi"><div class="k">결제 금액</div><div class="v">15,830,000</div><div class="d">14건, 배송비 포함</div></div><div class="kpi"><div class="k">리스타트 몫 10%</div><div class="v">1,000,000</div><div class="d">확정 기준 10,000,000</div></div><div class="kpi"><div class="k">발송 대기</div><div class="v">5</div><div class="d">전시 종료 뒤 발송 3</div></div><div class="kpi"><div class="k">구매 경로</div><div class="v">리플릿 6</div><div class="d">웹 5, 온라인 전시 3</div></div></div>
+  <table class="tbl"><tr><th>주문</th><th>결제일</th><th>작품</th><th>판매처</th><th>구매자</th><th>금액</th><th>처음 경로</th><th>마지막 경로</th><th>상태</th></tr><tr><td>R-20261210-0016</td><td>12.10</td><td>파도 2</td><td>작가 김OO</td><td>별빛산책</td><td>540,000</td><td>웹 추천</td><td>웹 추천</td><td><span class="badge ink">취소 요청</span></td></tr><tr><td>R-20261210-0015</td><td>12.10</td><td>작은 창 1</td><td>작가 김OO</td><td>달빛OO</td><td>520,000</td><td>리플릿</td><td>온라인 전시</td><td>발송 준비</td></tr><tr><td>R-20261209-0012</td><td>12.9</td><td>노을의 결</td><td>샘플 갤러리</td><td>초록고양이</td><td>1,250,000</td><td>사후 리플릿</td><td>웹 추천</td><td>배송 준비 (12.21 뒤)</td></tr><tr><td>R-20261208-0007</td><td>12.8</td><td>저녁의 온도</td><td>샘플 갤러리</td><td>하늘바다</td><td>980,000</td><td>사전 리플릿</td><td>사후 리플릿</td><td><span class="badge line">반품 요청</span></td></tr><tr><td>R-20261203-0002</td><td>12.3</td><td>여름 정원 3</td><td>샘플 갤러리</td><td>숲길OO</td><td>690,000</td><td>웹 추천</td><td>웹 추천</td><td><span class="badge">발송 지연 4일</span></td></tr></table>
+  <p class="xs mt8">발송 지연은 결제 뒤 정해진 날짜가 지나도 송장이 없는 주문이에요. 판매처에 알림을 다시 보내요.</p></div>
+
+<!-- O-13: 12/11 결정 탈퇴 회원은 갤러리 리포트 회원 수에서 빼고, 리스타트만 탈퇴 인원을 따로 봄. 거래 기록은 법정 기준으로 분리 보관(V-58-2, V-60-2). 운영자 메뉴에 "회원 관리"만 있고 화면이 없었음. 떠나는 이유는 V-58-2에서 고른 값. 확인 이용 정지 기준(문의 도배, 허위 주문 등)과 정지한 회원에게 알리는 방법 -->
+<div class="view" id="O-13" data-screen="O-13"><div class="d-top"><h2>회원 관리</h2><div class="chips"><span class="chip on">회원</span><span class="chip">탈퇴 기록</span><span class="chip">이용 정지 1</span></div></div>
+  <div class="kpis"><div class="kpi"><div class="k">전체 회원</div><div class="v">3,412</div><div class="d">목표 10,000</div></div><div class="kpi"><div class="k">12월 가입</div><div class="v">286</div><div class="d">카카오 61%, 이메일 22%</div></div><div class="kpi"><div class="k">12월 탈퇴</div><div class="v">12</div><div class="d">리스타트만 봐요</div></div><div class="kpi"><div class="k">구매한 회원</div><div class="v">41</div><div class="d">전체의 1.2%</div></div></div>
+  <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:16px">
+   <div class="panel"><h5>회원 <span>닉네임, 이메일 검색</span></h5><table class="tbl"><tr><th>닉네임</th><th>가입</th><th>가입일</th><th>관람</th><th>구매</th><th>문의</th><th>상태</th></tr><tr><td>초록고양이</td><td>카카오</td><td>2026.9.17</td><td>7</td><td>2</td><td>1</td><td>정상</td></tr><tr><td>하늘바다</td><td>이메일</td><td>2026.10.2</td><td>1</td><td>0</td><td>0</td><td>정상</td></tr><tr><td>별빛산책</td><td>네이버</td><td>2026.11.5</td><td>2</td><td>1</td><td>1</td><td>정상</td></tr><tr><td>달빛정원</td><td>카카오</td><td>2026.11.20</td><td>2</td><td>1</td><td>0</td><td>정상</td></tr><tr><td>test0912</td><td>이메일</td><td>2026.9.12</td><td>0</td><td>0</td><td>3</td><td><span class="badge ink">이용 정지</span></td></tr></table>
+    <p class="xs mt8">회원 수는 탈퇴한 회원을 빼고 세요. 갤러리 리포트(G-01)에도 같은 기준이 쓰여요.</p></div>
+   <div><div class="panel"><h5>12월 탈퇴 12명 <span>리스타트 내부용</span></h5><table class="tbl"><tr><th>떠나는 이유</th><th>인원</th></tr><tr><td>자주 쓰지 않아요</td><td>5</td></tr><tr><td>원하는 전시가 없어요</td><td>4</td></tr><tr><td>개인정보가 걱정돼요</td><td>2</td></tr><tr><td>기타, 고르지 않음</td><td>1</td></tr></table>
+    <p class="xs mt8">탈퇴한 회원의 정보는 바로 지워져 누구인지는 볼 수 없어요. 법에 따라 보관하는 거래 기록(계약과 결제 5년, 분쟁 3년, 접속 기록 3개월)은 따로 분리돼 있어요.</p></div>
+    <div class="panel mt16"><h5>탈퇴 대기 1명</h5><p class="s">진행 중인 주문이 있어 구매 확정 뒤 탈퇴할 수 있는 회원이에요(V-58-2).</p></div></div>
+  </div></div>
+
+<!-- O-14: 근거 운영자 쪽 점검: 관람객 공지와 약관(V-60, V-60-2), 판매처 약관 동의(G-09-2, H-06-2), 유료 플랜 동의(G-20, H-19)에 쓰이는 글을 고칠 곳이 없었음. 12/11 결정(거래 기록 보관, 알림톡)을 반영한 개인정보 처리방침 새 판을 예시로 그림. 약관 문구는 법무 검토 필요. 확인 약관 변경 알림 방법(앱 알림, 이메일)과 다시 동의를 받을 약관 -->
+<div class="view" id="O-14" data-screen="O-14"><div class="d-top"><h2>공지와 약관</h2><div class="chips"><span class="chip">공지 3</span><span class="chip on">약관 6</span><span class="chip">+ 새 공지</span></div></div>
+  <div style="display:grid;grid-template-columns:1fr 1.3fr;gap:16px">
+   <div class="panel"><h5>약관 <span>지금 시행 중인 판</span></h5><table class="tbl"><tr><th>약관</th><th>대상</th><th>시행일</th><th>상태</th></tr><tr><td>서비스 이용약관</td><td>관람객</td><td>2026.12.1</td><td>시행 중</td></tr><tr><td><b>개인정보 처리방침</b></td><td>관람객</td><td>2026.12.1</td><td><span class="badge ink">새 판 예약</span></td></tr><tr><td>위치기반 서비스 이용약관</td><td>관람객</td><td>2026.12.1</td><td>시행 중</td></tr><tr><td>전자금융거래 이용약관</td><td>관람객</td><td>2026.12.1</td><td>시행 중</td></tr><tr><td>판매처 이용약관</td><td>갤러리, 화가</td><td>2026.12.1</td><td>시행 중</td></tr><tr><td>유료 플랜 이용약관</td><td>갤러리, 화가</td><td>2026.12.10</td><td>시행 중</td></tr></table>
+    <h5 class="mt16">공지</h5><table class="tbl"><tr><th>제목</th><th>올린 날</th><th>고정</th></tr><tr><td>12월 연말 휴무 배송 안내</td><td>12.10</td><td>고정</td></tr><tr><td>웹에서 바로 결제할 수 있어요</td><td>12.1</td><td>-</td></tr><tr><td>관람 기록이 리플릿으로 만들어져요</td><td>11.20</td><td>-</td></tr></table></div>
+   <div class="panel"><h5>개인정보 처리방침 새 판 <span>2026.12.1 판을 바꿔요</span></h5>
+    <div class="grid2" style="gap:10px"><div class="field" style="margin-top:0"><label>시행일</label><div class="input filled">2027.1.1</div></div><div class="field" style="margin-top:0"><label>회원 알림</label><div class="input filled">12.24 (시행 7일 전)</div></div></div>
+    <div class="field"><label>바뀌는 내용 요약 (회원에게 보여요)</label><div class="input textarea filled">탈퇴 뒤 보관하는 기록과 기간을 적었어요. 판매처에 알림톡으로 주문 소식을 보내는 내용을 더했어요.</div></div>
+    <div class="field"><label>본문</label><div class="input textarea filled" style="height:120px">1. 수집하는 정보 ... 3. 보관 기간: 탈퇴하면 바로 지워요. 다만 법에 따라 결제와 계약 기록은 5년 ...</div></div>
+    <div class="btns mt12" style="width:420px"><a class="btn line sm">이전 판과 비교</a><a class="btn line sm">미리 보기 (V-60-2)</a><a class="btn sm">시행 예약</a></div>
+    <p class="xs mt8">시행일이 되면 새 판으로 바뀌고 이전 판은 "이전 버전 보기"에 남아요. 회원에게 불리하게 바뀌면 30일 전에 알려야 해요.</p></div>
+  </div></div>
+
+<!-- O-15: 근거 운영자 쪽 점검: 갤러리와 화가의 구독(G-20, G-21, H-19, H-20)을 리스타트가 볼 곳이 없었음. 12/10 결정: 월 160,000원(부가세 별도) 구독, 다음 결제일부터 해지, 7일 안 미사용 전액 환불. 12/11: 화가도 같은 플랜, 해지하면 고객 정보 다시 가림. "유료 기능을 썼는지"는 고객 정보 열람과 메모 기록으로 판단(가정). 확인 유료 기능 사용 여부를 무엇으로 판단할지 -->
+<div class="view" id="O-15" data-screen="O-15"><div class="d-top"><h2>구독 관리</h2><div class="chips"><span class="chip on">구독 중 4</span><span class="chip">해지 예정 1</span><span class="chip">결제 실패 0</span><span class="chip">환불 요청 1</span></div></div>
+  <div class="kpis"><div class="kpi"><div class="k">구독 중</div><div class="v">4</div><div class="d">갤러리 3, 화가 1 (해지 예정 포함)</div></div><div class="kpi"><div class="k">이번 달 구독 매출</div><div class="v">640,000</div><div class="d">부가세 별도, 160,000원 x 4</div></div><div class="kpi"><div class="k">해지 예정</div><div class="v">1</div><div class="d">12.31에 끝남</div></div><div class="kpi"><div class="k">환불 요청</div><div class="v">1</div><div class="d">결제 뒤 7일 안</div></div></div>
+  <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:16px">
+   <div class="panel"><table class="tbl"><tr><th>구독자</th><th>구분</th><th>시작</th><th>다음 결제</th><th>결제 수단</th><th>상태</th></tr><tr><td>샘플 갤러리</td><td>갤러리</td><td>2026.12.10</td><td>2027.1.10</td><td>법인 카드</td><td>구독 중</td></tr><tr><td>작가 김OO</td><td>화가</td><td>2026.12.11</td><td>2027.1.11</td><td>카드</td><td>구독 중</td></tr><tr><td>아트스페이스</td><td>갤러리</td><td>2026.12.1</td><td>-</td><td>계좌 자동 이체</td><td><span class="badge">해지 예정 12.31</span></td></tr><tr><td>예시 미술관</td><td>갤러리</td><td>2026.12.6</td><td>2027.1.6</td><td>법인 카드</td><td><span class="badge ink">환불 요청</span></td></tr></table></div>
+   <div class="panel"><h5>예시 미술관 환불 요청 <span>12.11 접수</span></h5>
+    <dl class="kv" style="grid-template-columns:72px 1fr"><dt>결제</dt><dd>2026.12.6, 176,000원</dd><dt>요청</dt><dd>12.11 (결제 뒤 5일째)</dd><dt>유료 기능</dt><dd>쓰지 않음 (고객 정보 열람 0건, 메모 0건)</dd><dt>판단</dt><dd>전액 환불 대상</dd></dl>
+    <div class="btns mt12" style="width:280px"><a class="btn line sm">거절 (사유 입력)</a><a class="btn sm">176,000원 환불</a></div>
+    <p class="xs mt8">환불하면 바로 기본 타입으로 바뀌고 고객 정보가 다시 가려져요. 세금계산서는 마이너스 발행돼요.</p>
+    <!-- removed from UI: 나중에 정할 것 결제가 실패했을 때 유료 기능을 유지하는 기간 --></div>
+  </div></div>
+
+</main>
+</div>
+<script>
+
+(function(){
+  var app=document.getElementById('app');
+  var views=Array.prototype.slice.call(document.querySelectorAll('.view'));
+  var navLinks=Array.prototype.slice.call(document.querySelectorAll('.side-nav a.nv'));
+  var AUTH={"G-09":1,"G-09-2":1,"G-09-3":1,"G-10":1,"G-10-2":1};
+  var ALIAS={"O-01":"O-12"};
+  var DEFAULT_HASH='O-12';
+  function show(id){
+    if(!document.getElementById(id)) id=DEFAULT_HASH;
+    views.forEach(function(v){v.classList.toggle('on', v.id===id);});
+    var navId=ALIAS.hasOwnProperty(id)?ALIAS[id]:id;
+    navLinks.forEach(function(a){
+      var on=navId && a.getAttribute('data-nav')===navId;
+      a.classList.toggle('on', !!on);
+    });
+    var paid=!!document.getElementById(id) && document.getElementById(id).getAttribute('data-paid')==='1';
+    app.classList.toggle('auth', !!AUTH[id]);
+    app.classList.toggle('paid', paid);
+    var who=document.querySelector('.side-nav .who');
+    var plan=document.querySelector('.side-nav .plan-b');
+    if(who){
+      who.textContent = paid ? '샘플 갤러리 | 유료 플랜' : '샘플 갤러리 | 기본 타입';
+    }
+    if(plan){
+      plan.innerHTML = paid
+        ? '<b>유료 플랜</b><br>동의한 고객의 이름과 연락처가 보여요.<br><a href="#G-21">구독 관리 ›</a>'
+        : '<b>기본 타입</b><br>고객 정보는 가려서 보여요.<br><a href="#G-20">유료 플랜 알아보기 ›</a>';
+    }
+  }
+  function fromHash(){
+    var h=(location.hash||('#'+DEFAULT_HASH)).replace(/^#/,'');
+    show(h);
+  }
+  window.addEventListener('hashchange', fromHash);
+  fromHash();
+})();
+
+</script>
+</body></html>
